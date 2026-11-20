@@ -2,179 +2,13 @@
   "format": "ai-engineer-wipe-manifest.v1",
   "generatedBy": "scripts/install-manifest.mjs",
   "migrations": {
-    "files": 191,
-    "head": "20261105010300_product_api.sql",
-    "sha256": "898e39652d43a5d9cc31780d04f4f7d770e864cf1d93ccce681ac270fdc702ad"
+    "files": 207,
+    "head": "20261120120000_database_release_record.sql",
+    "sha256": "e9cbe7cee5497426aa481600e467bad6f967e26ccbda80a8b16fb67ab5e7be10"
   },
   "public": {
-    "relations": [
-      {
-        "name": "factory_artifact",
-        "kind": "table"
-      },
-      {
-        "name": "factory_assertion_result",
-        "kind": "table"
-      },
-      {
-        "name": "factory_canary_result",
-        "kind": "table"
-      },
-      {
-        "name": "factory_candidate",
-        "kind": "table"
-      },
-      {
-        "name": "factory_component_version",
-        "kind": "table"
-      },
-      {
-        "name": "factory_environment_version",
-        "kind": "table"
-      },
-      {
-        "name": "factory_episode",
-        "kind": "table"
-      },
-      {
-        "name": "factory_evolution_proposal",
-        "kind": "table"
-      },
-      {
-        "name": "factory_experiment",
-        "kind": "table"
-      },
-      {
-        "name": "factory_experiment_arm",
-        "kind": "table"
-      },
-      {
-        "name": "factory_failure_cluster",
-        "kind": "table"
-      },
-      {
-        "name": "factory_promotion_decision",
-        "kind": "table"
-      },
-      {
-        "name": "factory_runtime_event",
-        "kind": "table"
-      },
-      {
-        "name": "factory_score_vector",
-        "kind": "table"
-      },
-      {
-        "name": "factory_task",
-        "kind": "table"
-      },
-      {
-        "name": "factory_trace_span_ref",
-        "kind": "table"
-      },
-      {
-        "name": "research_application_domain",
-        "kind": "table"
-      },
-      {
-        "name": "research_category_definition",
-        "kind": "table"
-      },
-      {
-        "name": "research_entity_candidate",
-        "kind": "table"
-      },
-      {
-        "name": "research_evidence_anchor",
-        "kind": "table"
-      },
-      {
-        "name": "research_ingestion_intent",
-        "kind": "table"
-      },
-      {
-        "name": "research_ingestion_intent_event",
-        "kind": "table"
-      },
-      {
-        "name": "research_organization_candidate",
-        "kind": "table"
-      },
-      {
-        "name": "research_organization_domain_definition",
-        "kind": "table"
-      },
-      {
-        "name": "research_organization_source",
-        "kind": "table"
-      },
-      {
-        "name": "research_pre_research_artifact",
-        "kind": "table"
-      },
-      {
-        "name": "research_pre_research_run",
-        "kind": "table"
-      },
-      {
-        "name": "research_pre_research_session",
-        "kind": "table"
-      },
-      {
-        "name": "research_pre_research_stage_execution",
-        "kind": "table"
-      },
-      {
-        "name": "research_pre_research_video_state",
-        "kind": "table"
-      },
-      {
-        "name": "research_resource_candidate",
-        "kind": "table"
-      },
-      {
-        "name": "research_starter_channels",
-        "kind": "table"
-      },
-      {
-        "name": "research_starter_videos",
-        "kind": "table"
-      },
-      {
-        "name": "research_taxonomy_version",
-        "kind": "table"
-      },
-      {
-        "name": "research_video_analysis",
-        "kind": "table"
-      },
-      {
-        "name": "research_video_category",
-        "kind": "table"
-      },
-      {
-        "name": "research_video_domain",
-        "kind": "table"
-      },
-      {
-        "name": "research_video_initial_summary",
-        "kind": "table"
-      },
-      {
-        "name": "research_video_lifecycle",
-        "kind": "table"
-      },
-      {
-        "name": "research_video_technology_summary",
-        "kind": "table"
-      },
-      {
-        "name": "research_web_search_event",
-        "kind": "table"
-      }
-    ],
+    "relations": [],
     "functions": [
-      "protect_factory_episode_identity_and_terminal()",
       "reject_immutable_row_change()",
       "set_updated_at()"
     ],
@@ -272,16 +106,66 @@
         "source_restriction"
       ]
     },
+    "acquisition": {
+      "relations": [
+        "attention_policy",
+        "attention_sweep",
+        "fetch"
+      ]
+    },
     "api": {
       "relations": [
+        "advisories",
+        "agent_skills",
+        "api_symbols",
+        "attention_policies",
+        "benchmark_scores",
+        "benchmarks",
+        "bundle_files",
+        "capabilities",
+        "claim_candidates",
+        "claim_conflicts",
+        "claim_restatements",
+        "claim_surfaces",
+        "claim_triage",
+        "claim_verdicts",
+        "community_claims",
+        "compute_devices",
+        "compute_offerings",
+        "concepts",
         "current_facts",
         "current_relationships",
+        "digest_items",
+        "endpoints",
         "entities",
+        "events",
         "events_current",
-        "library_profile",
+        "guidance_items",
+        "hook_entries",
+        "libraries",
+        "mcp_prompts",
+        "mcp_resources",
+        "mcp_servers",
+        "mcp_tools",
         "mission_progress",
+        "model_offerings",
+        "models",
+        "organizations",
+        "papers",
+        "people",
+        "probes",
+        "protocol_versions",
+        "registry_listings",
+        "repositories",
         "review_queue",
-        "technical_record_search"
+        "software",
+        "software_releases",
+        "source_registry",
+        "source_track_record",
+        "symbol_docs",
+        "talks",
+        "verified_claims",
+        "works_authored"
       ]
     },
     "authoring": {
@@ -308,13 +192,35 @@
         "workspace_member"
       ]
     },
+    "catalog": {
+      "relations": [
+        "distribution_kind",
+        "entity",
+        "entity_alias",
+        "entity_identifier",
+        "entity_merge",
+        "entity_split",
+        "entity_split_part",
+        "identity_move",
+        "identity_move_seq_seq",
+        "license",
+        "media_platform",
+        "proposal",
+        "proposal_basis",
+        "relationship",
+        "work"
+      ]
+    },
     "content": {
       "relations": [
         "conversion_evaluation",
         "conversion_finding",
+        "digest_item",
         "document",
         "document_about_entity",
+        "document_digest",
         "document_identifier",
+        "document_kind_assignment",
         "document_node",
         "document_node_edge",
         "document_representation",
@@ -323,11 +229,20 @@
         "document_type",
         "document_version",
         "document_version_source_capture",
+        "format",
+        "refresh_check",
         "representation_decision",
+        "source_role",
+        "structure_census",
         "transformation_input",
         "transformation_kind",
         "transformation_output",
-        "transformation_run"
+        "transformation_run",
+        "unit_assertion_mapping",
+        "unit_change",
+        "unit_entity_role",
+        "unit_kind",
+        "unit_link"
       ]
     },
     "conversation": {
@@ -336,61 +251,6 @@
         "context_snapshot",
         "message",
         "thread"
-      ]
-    },
-    "corpus": {
-      "relations": [
-        "agent_skill",
-        "ai_model",
-        "ai_model_version",
-        "ai_model_version_spec",
-        "ai_protocol",
-        "ai_protocol_feature",
-        "ai_protocol_version",
-        "benchmark",
-        "benchmark_run",
-        "case_study",
-        "compute_device",
-        "compute_offering",
-        "concept",
-        "corporate_transaction",
-        "dataset",
-        "distribution_kind",
-        "entity",
-        "entity_alias",
-        "entity_identifier",
-        "entity_merge",
-        "event_series",
-        "funding_round",
-        "industry_event",
-        "library",
-        "library_release",
-        "license",
-        "mcp_server",
-        "mcp_server_surface",
-        "media_appearance",
-        "media_channel",
-        "media_platform",
-        "media_series",
-        "media_work",
-        "model_offering",
-        "organization",
-        "paper",
-        "person",
-        "product",
-        "product_feature",
-        "product_version",
-        "registry",
-        "registry_listing",
-        "relationship",
-        "repository",
-        "repository_file",
-        "repository_module",
-        "repository_revision",
-        "security_advisory",
-        "story",
-        "talk",
-        "technique"
       ]
     },
     "curriculum": {
@@ -469,12 +329,21 @@
         "search_provider",
         "segment_support",
         "source",
+        "source_assessment",
         "source_capture",
         "source_encounter",
         "source_provider_attempt",
         "source_query",
         "source_result_selection",
         "source_selection_revision"
+      ]
+    },
+    "guidance": {
+      "relations": [
+        "assurance_level",
+        "item",
+        "item_kind",
+        "item_subject"
       ]
     },
     "inquiry": {
@@ -485,23 +354,6 @@
         "obligation",
         "support",
         "watch"
-      ]
-    },
-    "knowledge": {
-      "relations": [
-        "advanced_usage_pattern",
-        "assurance_level",
-        "benchmark_result",
-        "compatibility_constraint",
-        "failure_mode",
-        "implementation_example",
-        "operational_practice",
-        "record",
-        "record_entity_link",
-        "record_reconciliation",
-        "security_consideration",
-        "solution_pattern",
-        "technical_problem"
       ]
     },
     "knowledge_service": {
@@ -548,7 +400,6 @@
         "connected_item",
         "connection",
         "passage",
-        "passage_embedding_1536",
         "preparation",
         "removal",
         "resource_control"
@@ -634,61 +485,12 @@
     "product": {
       "relations": []
     },
-    "provenance": {
-      "relations": [
-        "binding",
-        "edge",
-        "object",
-        "revision"
-      ]
-    },
     "ranking": {
       "relations": [
-        "entity_group",
-        "entity_group_version",
-        "feature_definition",
-        "feature_value",
-        "group_membership",
         "leaderboard",
         "leaderboard_edition",
-        "membership_snapshot",
-        "metric_definition",
-        "metric_definition_version",
-        "metric_observation",
-        "ranking_policy",
-        "ranking_policy_version",
-        "ranking_result",
-        "ranking_run",
-        "selection"
+        "leaderboard_entry"
       ]
-    },
-    "research": {
-      "relations": [
-        "bundle_artifact",
-        "comparison",
-        "downstream_handoff",
-        "finding",
-        "report",
-        "report_artifact",
-        "report_assertion",
-        "report_assertion_claim",
-        "report_claim",
-        "report_package",
-        "report_question",
-        "report_question_section",
-        "report_section",
-        "report_section_dependency",
-        "report_section_version",
-        "report_v2_assertion",
-        "report_v2_ingestion",
-        "report_v2_revision",
-        "report_version",
-        "research_bundle",
-        "use_admission"
-      ]
-    },
-    "research_private": {
-      "relations": []
     },
     "retrieval": {
       "relations": [
@@ -721,17 +523,24 @@
         "space_publication",
         "vector_item",
         "vector_item_embedding_1536",
+        "vector_item_embedding_1536_assertions",
         "vector_item_embedding_1536_benchmark_intelligence",
+        "vector_item_embedding_1536_digests",
         "vector_item_embedding_1536_document_summaries",
         "vector_item_embedding_1536_engineering_claims",
+        "vector_item_embedding_1536_entity_cards",
         "vector_item_embedding_1536_entity_profiles",
         "vector_item_embedding_1536_entity_timeline",
         "vector_item_embedding_1536_implementation_examples",
+        "vector_item_embedding_1536_knowledge_text",
+        "vector_item_embedding_1536_learner_notes",
         "vector_item_embedding_1536_market_intelligence",
         "vector_item_embedding_1536_model_capabilities",
+        "vector_item_embedding_1536_own_content",
         "vector_item_embedding_1536_paper_case_study_knowledge",
         "vector_item_embedding_1536_source_native_sections",
         "vector_item_embedding_1536_tool_capabilities",
+        "vector_item_embedding_1536_units",
         "vector_space",
         "vector_space_version",
         "vector_store",
@@ -765,6 +574,7 @@
     },
     "temporal": {
       "relations": [
+        "correction_reason",
         "event",
         "event_kind",
         "event_occurrence",
@@ -777,7 +587,20 @@
       ]
     },
     "util": {
-      "relations": []
+      "relations": [
+        "database_release",
+        "database_release_release_seq_seq"
+      ]
+    },
+    "verification": {
+      "relations": [
+        "claim_triage",
+        "probe",
+        "probe_claim",
+        "probe_run",
+        "probe_verdict",
+        "use_admission"
+      ]
     }
   },
   "retained": {

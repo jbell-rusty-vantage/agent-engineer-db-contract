@@ -306,6 +306,15 @@ function component(context) {
   return { status: receipt.applied.length ? "applied" : "current", details: { applied: receipt.applied, skipped: receipt.skipped, componentDigest: receipt.componentDigest, installationId: receipt.installationId, serverVersion: receipt.serverVersion } };
 }
 
+/** The release record's file, and the chain it describes: head file, count and a digest with line endings folded. */
+export const RELEASE_RECORD_FILE = "contract.version.json";
+export function releaseChain(root = repository) {
+  const directory = join(root, "supabase", "migrations");
+  const files = readdirSync(directory).filter((name) => /^\d{14}_[a-z0-9_]+\.sql$/.test(name)).sort();
+  const lines = files.map((name) => `${name}:${sha256(readFileSync(join(directory, name), "utf8").replaceAll("\r\n", "\n"))}`);
+  return { head: files.at(-1) ?? null, count: files.length, sha256: sha256(lines.join("\n")) };
+}
+
 export function migrationFiles(root = repository) {
   return readdirSync(join(root, "supabase", "migrations")).filter((f) => f.endsWith(".sql")).sort();
 }
@@ -462,13 +471,13 @@ export function sealKey(context) {
 /** Step 7: the database states its release (util.database_release), from the record that describes the chain just applied. */
 export async function databaseRelease(context) {
   const root = context.migrationsRoot ?? repository;
-  const { RECORD_FILE, migrationChain } = await import("./check-contract-version.mjs");
+  const RECORD_FILE = RELEASE_RECORD_FILE;
   let record = context.release;
   if (!record) {
     const recordPath = join(root, RECORD_FILE);
     if (!existsSync(recordPath)) return { status: "skipped", details: { reason: `${RECORD_FILE} is not in this tree` } };
     record = JSON.parse(readFileSync(recordPath, "utf8"));
-    const chain = migrationChain(root);
+    const chain = releaseChain(root);
     if (record.migration_head !== chain.head?.replace(/\.sql$/, "") || record.migrations !== chain.count || record.migrations_sha256 !== `sha256:${chain.sha256}`) {
       throw new Refused("RELEASE_RECORD_STALE", `${RECORD_FILE} names ${record.version} at ${record.migration_head}; the chain ends at ${chain.head} (cut a version: check-contract-version.mjs --write)`);
     }

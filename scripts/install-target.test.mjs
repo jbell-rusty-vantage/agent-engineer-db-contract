@@ -82,7 +82,10 @@ describe("allow-list and manifest", () => {
     const dir = join(repository, "supabase", "migrations");
     const created = new Set();
     for (const f of readdirSync(dir).filter((n) => n.endsWith(".sql"))) {
-      for (const m of readFileSync(join(dir, f), "utf8").matchAll(/create\s+schema\s+(?:if\s+not\s+exists\s+)?"?([a-z_][a-z0-9_]*)"?/gi)) created.add(m[1].toLowerCase());
+      const sql = readFileSync(join(dir, f), "utf8");
+      for (const m of sql.matchAll(/create\s+schema\s+(?:if\s+not\s+exists\s+)?"?([a-z_][a-z0-9_]*)"?/gi)) created.add(m[1].toLowerCase());
+      // A schema also comes into being by a rename (Build 08: corpus to catalog, knowledge to guidance).
+      for (const m of sql.matchAll(/alter\s+schema\s+"?[a-z_][a-z0-9_]*"?\s+rename\s+to\s+"?([a-z_][a-z0-9_]*)"?/gi)) created.add(m[1].toLowerCase());
     }
     assert.deepEqual([...created].filter((s) => s !== "knowledge_service").sort(), [...DOMAIN_SCHEMAS].sort());
   });
@@ -100,8 +103,13 @@ describe("allow-list and manifest", () => {
   it("pins a manifest generated from the current migrations (regenerate with scripts/install-manifest.mjs)", () => {
     const manifest = loadManifest();
     assert.deepEqual(manifest.migrations, migrationsDigest());
-    assert.equal(manifest.public.relations.length, 41);
-    for (const s of [...DOMAIN_SCHEMAS, "knowledge_service"]) assert.ok(manifest.schemas[s], s);
+    // Build 08 dropped the 41 public.research_* and public.factory_* tables; the chain leaves none in public.
+    assert.equal(manifest.public.relations.length, 0);
+    // The manifest describes the chain's head. The allow-list also keeps the names an earlier release held.
+    const retired = ["corpus", "knowledge", "provenance", "research", "research_private"];
+    assert.deepEqual([...DOMAIN_SCHEMAS].filter((s) => !manifest.schemas[s]).sort(), retired);
+    for (const s of [...DOMAIN_SCHEMAS.filter((name) => !retired.includes(name)), "knowledge_service"]) assert.ok(manifest.schemas[s], s);
+    for (const s of Object.keys(manifest.schemas)) assert.ok([...DOMAIN_SCHEMAS, "knowledge_service"].includes(s), s);
     assert.ok(manifest.storage.triggers.some((t) => t.name === "registered_storage_delete_guard"));
   });
 });

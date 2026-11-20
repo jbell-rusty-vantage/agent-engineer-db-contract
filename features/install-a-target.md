@@ -43,6 +43,38 @@ Only with `--remote-reinstall --target <Mission Control deployments/ai-engineer/
 A wipe never drops a database, the `public` schema, buckets or stored objects; it is all-or-nothing against a fresh
 dry-run receipt. A remote reinstall needs a seal key (`SEAL_KEY_REQUIRED`) unless `--no-seal-key`.
 
+<a id="wipe-manifest"></a>
+## The wipe manifest
+
+[`scripts/install-manifest.json`](../scripts/install-manifest.json) lists what the migration chain creates at its head:
+the relations inside each schema and the objects it puts in `public` and `storage`. A wipe drops only the schemas on
+the allow-list (`DOMAIN_SCHEMAS` in [`scripts/install-target.mjs`](../scripts/install-target.mjs)) and refuses a
+relation the manifest does not know. Regenerate it after every migration change:
+
+```sh
+docker run -d --name <name> -e POSTGRES_PASSWORD=<local only> -p 127.0.0.1:<port>:5432 pgvector/pgvector:pg17
+<NAME>=postgresql://postgres:<local only>@127.0.0.1:<port>/postgres node scripts/install-manifest.mjs --admin-dsn-env <NAME> --container <name>
+npm run test:installer      # 36 pass without a database
+```
+
+Regenerated on 2026-11-20 for the 207-migration chain (D-120). What changed since the 2026-11-05 manifest: the chain
+leaves no relation in `public` (Build 08 dropped the 41 `public.research_*` and `public.factory_*` tables); schemas
+`acquisition`, `catalog`, `guidance` and `verification` are present; `corpus`, `knowledge`, `provenance`, `research` and
+`research_private` are gone at the head. The allow-list keeps those five names, because a database at an earlier
+release still holds them.
+
+Two limits, both for the release to `aieng-db` (step S3):
+
+- **The manifest describes the head, not an earlier release.** `aieng-db` runs 0.6.0. A wipe of it with this manifest
+  reports the relations the chain later dropped or renamed as `WIPE_UNEXPECTED_RELATION`, unless each is named with
+  `--allow-extra-relations`. The 2026-11-05 manifest is in this repository's history (`git show v0.12.0:scripts/install-manifest.json`).
+  Whether `aieng-db` is wiped or upgraded in place is the owner's open choice (sheet rows F1 to F7).
+- **Five database-backed tests still build a state from before Build 08** (a view on `public.research_starter_channels`,
+  manifest tables in `public`). They run only with `INSTALL_WIPE_PG_ADMIN_DSN` and `INSTALL_WIPE_PG_CONTAINER`, so CI
+  and the default run do not see them: the remote-like dry run, F1, F2, the full wipe, and the reinstall after the
+  wipe. They need new fixtures before a wipe is trusted. The other database-backed cases pass, including the full
+  chain in remote mode with a crash and a resume, the re-wipe, and both in-place component upgrades.
+
 ## Gotchas
 
 - The remote is a separate authority: John's explicit go, resolved from the

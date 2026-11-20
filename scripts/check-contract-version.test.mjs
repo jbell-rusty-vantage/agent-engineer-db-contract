@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { RECORD_FILE, RELEASES_DIR, checkContractVersion, migrationChain, recordFor, writeRecord } from "./check-contract-version.mjs";
+import { releaseChain } from "./install-ai-engineer.mjs";
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -95,4 +96,8 @@ test("the record carries the installer pins for both components, and its tracked
     writeFileSync(release, JSON.stringify(edited));
     assert.deepEqual(codes(root), ["COMPONENT_PINS_DIFFER"]);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("the installer and the checker compute the same chain", () => {
+  assert.deepEqual(releaseChain(repository), migrationChain(repository));
 });

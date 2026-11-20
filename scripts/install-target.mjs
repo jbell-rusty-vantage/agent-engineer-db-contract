@@ -38,11 +38,14 @@ export class Refused extends Error {
   constructor(code, detail) { super(`${code}: ${detail}`); this.code = code; this.detail = detail; }
 }
 
-// AI Engineer domain schemas: exactly the schemas created by supabase/migrations/*.sql (a test pins this equality).
+// AI Engineer domain schemas: exactly the schemas supabase/migrations/*.sql has ever made, by `create schema` or by
+// `alter schema ... rename to` (a test pins this equality). Names the chain later renamed away or dropped stay here
+// (corpus, knowledge, provenance, research, research_private), because a database at an earlier release still holds
+// them; Build 08 added acquisition and verification and renamed corpus to catalog and knowledge to guidance.
 export const DOMAIN_SCHEMAS = Object.freeze([
-  "access", "api", "authoring", "content", "conversation", "corpus", "curriculum", "dataset", "evaluation", "evidence", "inquiry", "knowledge",
-  "learning", "library", "observability", "orchestration", "product", "provenance", "ranking", "research", "research_private", "retrieval", "staging",
-  "taxonomy", "temporal", "util",
+  "access", "acquisition", "api", "authoring", "catalog", "content", "conversation", "corpus", "curriculum", "dataset", "evaluation", "evidence",
+  "guidance", "inquiry", "knowledge", "learning", "library", "observability", "orchestration", "product", "provenance", "ranking", "research",
+  "research_private", "retrieval", "staging", "taxonomy", "temporal", "util", "verification",
 ]);
 // knowledge_service: this repository's binding/custody schema; knowledge_verification: the KS component.
 export const KNOWLEDGE_SCHEMAS = Object.freeze(["knowledge_service", "knowledge_verification"]);

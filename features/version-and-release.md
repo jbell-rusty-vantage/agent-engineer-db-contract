@@ -134,8 +134,9 @@ Each consumer's own commit is the evidence for its row; this page does not prove
   1.13.0 when last read (2026-11-18). Today's Mission Control refuses a database whose component lacks its migrations
   0070 to 0072, which 1.9.0 does, so it would not start on a database this installer builds; on a newer component
   the database reports `component_drift`. Which version the AI Engineer release should pin is the owner's decision.
-- The wipe manifest `scripts/install-manifest.json` is pinned at 191 migrations (2026-11-05) and was not regenerated
-  for Build 08 or later, so five `npm run test:installer` cases fail with `WIPE_MANIFEST_STALE` and a wipe is refused
-  until it is regenerated (`scripts/install-manifest.mjs`).
+- The wipe manifest `scripts/install-manifest.json` was regenerated for the current chain on 2026-11-20 (D-120; it
+  had been pinned at 191 migrations since 2026-11-05), and the wipe allow-list gained the schemas Build 08 made:
+  `acquisition`, `verification`, and `catalog` and `guidance` (renamed from `corpus` and `knowledge`). See
+  [install a target](install-a-target.md#wipe-manifest) for what that manifest can and cannot wipe.
 - The intent contract changed shape under one label (`typedPayload` became `attributes`, still
   `knowledge-ingestion-intent/v1`): an open decision for the schema session (brief §3 g).
