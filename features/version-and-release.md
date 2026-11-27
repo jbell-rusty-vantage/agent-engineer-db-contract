@@ -133,7 +133,9 @@ Each consumer's own commit is the evidence for its row; this page does not prove
 - The installer pins Mission Control component 1.9.0. Mission Control's local stack uses 1.16.0 and `aieng-db` ran
   1.13.0 when last read (2026-11-18). Today's Mission Control refuses a database whose component lacks its migrations
   0070 to 0072, which 1.9.0 does, so it would not start on a database this installer builds; on a newer component
-  the database reports `component_drift`. Which version the AI Engineer release should pin is the owner's decision.
+  the database reports `component_drift`. The owner decided 1.16.0 at the next cut (D-119), and released 0.12.0 to
+  `aieng-db` on 2026-11-26 with its 1.13.0 component left in place, so that database reports `component_drift`
+  (D-123).
 - The wipe manifest `scripts/install-manifest.json` was regenerated for the current chain on 2026-11-20 (D-120; it
   had been pinned at 191 migrations since 2026-11-05), and the wipe allow-list gained the schemas Build 08 made:
   `acquisition`, `verification`, and `catalog` and `guidance` (renamed from `corpus` and `knowledge`). See

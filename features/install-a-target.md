@@ -65,10 +65,11 @@ release still holds them.
 
 Two limits, both for the release to `aieng-db` (step S3):
 
-- **The manifest describes the head, not an earlier release.** `aieng-db` runs 0.6.0. A wipe of it with this manifest
+- **The manifest describes the head, not an earlier release.** `aieng-db` ran 0.6.0 until 2026-11-26, when it was
+  upgraded in place to 0.12.0 without a wipe (REL-S1). A wipe of a database at an earlier release with this manifest
   reports the relations the chain later dropped or renamed as `WIPE_UNEXPECTED_RELATION`, unless each is named with
   `--allow-extra-relations`. The 2026-11-05 manifest is in this repository's history (`git show v0.12.0:scripts/install-manifest.json`).
-  Whether `aieng-db` is wiped or upgraded in place is the owner's open choice (sheet rows F1 to F7).
+  For the checkpoint release the owner chose the upgrade in place (D-122).
 - **Five database-backed tests still build a state from before Build 08** (a view on `public.research_starter_channels`,
   manifest tables in `public`). They run only with `INSTALL_WIPE_PG_ADMIN_DSN` and `INSTALL_WIPE_PG_CONTAINER`, so CI
   and the default run do not see them: the remote-like dry run, F1, F2, the full wipe, and the reinstall after the
