@@ -34,7 +34,7 @@ Knowledge-side tables after the migration: 172 (catalog 9, content 30, temporal 
 ## D. Consumer impact
 
 - Type contract: [`src/api.ts`](../src/api.ts) adds `ApiBenchmark`, `ApiComputeDevice`, `ApiComputeOffering`, `ApiSymbol`, `ApiEndpoint`, `ApiAdvisory`, `ApiRegistryListing`, `ApiProtocolVersion`, `ApiLeaderboardDiffRow`, `ApiCheapestComputeRow`, `ApiSymbolChange`, `ApiAdvisoryForRow`; [`src/database.generated.ts`](../src/database.generated.ts) regenerated from the lab.
-- `platform/knowledge-services/packages/knowledge-db` still breaks on the loop-1 renames (RV21, recorded, not fixed).
+- `platform/agent-knowledge-services/packages/knowledge-db` still breaks on the loop-1 renames (RV21, recorded, not fixed).
 - `ai-engineer-service`: not re-proven against this schema.
 
 ## E. Deferred and recorded

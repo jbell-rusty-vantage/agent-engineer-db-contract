@@ -131,7 +131,7 @@ release 1.9.0 with `mission-db`, the Sprint OC target lock (`sprint-oc/release/l
 directory as the lock's `release_root`), and writes a JSON receipt. The KS component pin
 is the single `KS_COMPONENT_PIN` line (2.5.0: `0008_effect_dispatch_journal`; an installed 2.4.0 upgrades in place by
 applying 0008 only, with the same `--component-installation-id`); `--ks-root` selects the KS checkout (default
-`../../platform/knowledge-services`) and `--ks-component-root` an explicit component tree (the pin still applies). Every step is
+`../../platform/agent-knowledge-services`) and `--ks-component-root` an explicit component tree (the pin still applies). Every step is
 idempotent; rerun after an interruption; a repeat run reports `changed: false`. The `seal-key` step (OVE-169 W1 D25)
 pins the PUBLIC half of the KS executor's run-seal key in `knowledge_verification.seal_signing_key` through the KS CLI
 `knowledge-db seal-key` (derived from the private PEM, never printed; `current` on repeat, `SEAL_KEY_CONFLICT` for another
@@ -159,7 +159,7 @@ commands pass the gates in [`scripts/install-target.mjs`](scripts/install-target
 
 ```sh
 # from this repository root, with AIENG_DB_ADMIN_DSN (the target's database_url_env) exported or in .env (values never printed)
-T=../../platform/mission-control/deployments/ai-engineer/target.toml
+T=../../platform/agentic-mission-control/deployments/ai-engineer/target.toml
 node scripts/install-ai-engineer.mjs wipe --dry-run --target $T --confirm-target <ref>:<installation_id> --identity-evidence <file> [flags]
 node scripts/install-ai-engineer.mjs wipe --target $T --confirm-target <ref>:<installation_id> --identity-evidence <file> [same flags] \
   --from-dry-run .scratch/sprint-oc/evidence/wipe/dry-run-<ref>-<stamp>.json

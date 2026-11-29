@@ -14,7 +14,7 @@ synthetic test data, not research findings or model outputs.
 import hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request, uuid
 
 LAB = os.environ.get("PRODUCT_LAB_WORKDIR") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # disposable Supabase workdir
-SB = r"C:\Users\Pinda\Proyectos\BellLabs\aiengineer\ai-engineer-db-contract\node_modules\.bin\supabase.CMD"
+SB = r"C:\Users\Pinda\Proyectos\BellLabs\aiengineer\agent-engineer-db-contract\node_modules\.bin\supabase.CMD"
 RESULTS = []
 SURFACE = os.environ.get("PRODUCT_LAB_SURFACE", "database")
 SERVICE_API = os.environ.get("PRODUCT_LAB_API_URL", "http://127.0.0.1:3200").rstrip("/")

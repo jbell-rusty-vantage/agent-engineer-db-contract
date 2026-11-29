@@ -50,8 +50,8 @@ ENTRYPOINTS = [
 ]
 SIBLINGS = {
     "review-workspace": REVIEW_WORKSPACE,
-    "mission-control": WORKSPACE_ROOT / "platform" / "mission-control",
-    "knowledge-services": WORKSPACE_ROOT / "platform" / "knowledge-services",
+    "mission-control": WORKSPACE_ROOT / "platform" / "agentic-mission-control",
+    "knowledge-services": WORKSPACE_ROOT / "platform" / "agent-knowledge-services",
 }
 # Supabase container names are supabase_<service>_<project>; some services hold an underscore.
 SUPABASE_SERVICES = sorted(
@@ -97,7 +97,7 @@ SLOW = [
         "why": "the installer installs the pinned knowledge_verification component first",
         "commands": [
             "git clone https://github.com/jbell-rusty-vantage/agent-knowledge-services .ci/knowledge-services"
-            "  # or --ks-root ../../platform/knowledge-services",
+            "  # or --ks-root ../../platform/agent-knowledge-services",
             "cd .ci/knowledge-services && corepack enable && pnpm install --frozen-lockfile "
             '--filter "@aiengineer/knowledge-db-contract..." && pnpm --filter '
             "@aiengineer/knowledge-db-contract build",

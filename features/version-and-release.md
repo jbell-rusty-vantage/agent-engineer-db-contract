@@ -113,9 +113,9 @@ does not.
 
 | Consumer | How it takes the contract | Startup check |
 | --- | --- | --- |
-| Knowledge Services | vendors the tarball: `vendor/aiengineer-database-contract-<v>.tgz`, referenced from [`packages/knowledge-db/package.json`](../../../platform/knowledge-services/packages/knowledge-db/package.json) | its range is the vendored record's version; see its feature map |
+| Knowledge Services | vendors the tarball: `vendor/aiengineer-database-contract-<v>.tgz`, referenced from [`packages/knowledge-db/package.json`](../../../platform/agent-knowledge-services/packages/knowledge-db/package.json) | its range is the vendored record's version; see its feature map |
 | AI Engineer service | pins the package; see its feature map | its range is the pinned record's version |
-| Mission Control | declares the release it works with in [`deployments/ai-engineer/application.toml`](../../../platform/mission-control/deployments/ai-engineer/application.toml); its own component is pinned by this repository's installer | checks the database it is bound to when that database holds the contract |
+| Mission Control | declares the release it works with in [`deployments/ai-engineer/application.toml`](../../../platform/agentic-mission-control/deployments/ai-engineer/application.toml); its own component is pinned by this repository's installer | checks the database it is bound to when that database holds the contract |
 
 Each consumer's own commit is the evidence for its row; this page does not prove them.
 

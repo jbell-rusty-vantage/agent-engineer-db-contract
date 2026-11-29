@@ -9,7 +9,7 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab_common import append_jsonl, now_iso, log
 
-WS = r"C:\Users\Pinda\Proyectos\BellLabs\aiengineer\ai-engineer-db-contract\workspace"
+WS = r"C:\Users\Pinda\Proyectos\BellLabs\aiengineer\agent-engineer-db-contract\workspace"
 LEDGER = r"C:\Users\Pinda\Proyectos\BellLabs\platform\ai-engineer-research-2026-11-02\schema-units\provenance\query-ledger\QUERY-LEDGER.jsonl"
 
 QUESTIONS = [

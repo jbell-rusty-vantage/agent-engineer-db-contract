@@ -248,7 +248,7 @@ async function cli() {
   if (i < 0 || !adminDsn) { process.stderr.write("--admin-dsn-env <NAME of a loopback admin DSN> is required\n"); process.exit(2); }
   const c = argv.indexOf("--container");
   const container = c >= 0 ? argv[c + 1] : process.env.INSTALL_WIPE_PG_CONTAINER;
-  const ksCli = resolve(repository, "..", "..", "platform", "knowledge-services", "packages", "knowledge-db-contract", "dist", "cli.js");
+  const ksCli = resolve(repository, "..", "..", "platform", "agent-knowledge-services", "packages", "knowledge-db-contract", "dist", "cli.js");
   if (!existsSync(ksCli)) { process.stderr.write("KS knowledge-db-contract dist/cli.js is not built\n"); process.exit(2); }
   const manifest = await generate({ adminDsn, ksCli, container });
   const text = `${JSON.stringify(manifest, null, 2)}\n`;
