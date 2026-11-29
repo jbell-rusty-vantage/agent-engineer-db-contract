@@ -576,7 +576,7 @@ function loadRemoteTarget(argv) {
 // target. The receipt (JSON + .txt summary) and a step journal are written in `finally`, also for a refusal or failure.
 export async function wipe(argv) {
   const dryRun = argv.includes("--dry-run");
-  const mcRoot = resolve(option(argv, "mc-root") ?? join(repository, "..", "..", "platform", "mission-control"));
+  const mcRoot = resolve(option(argv, "mc-root") ?? join(repository, "..", "..", "platform", "agentic-mission-control"));
   const schemas = selectSchemas(option(argv, "schemas"));
   const evidenceDir = resolve(option(argv, "evidence-dir") ?? join(DEFAULT_EVIDENCE, "wipe"));
   assertIgnored(repository, evidenceDir);
@@ -676,8 +676,8 @@ export async function main(argv = process.argv.slice(2)) {
     release = JSON.parse(readFileSync(releasePath, "utf8"));
   }
   if (interruptAfter && !STEPS.includes(interruptAfter)) throw new Refused("UNKNOWN_STEP", interruptAfter);
-  const ksRoot = resolve(option(argv, "ks-root") ?? join(repository, "..", "..", "platform", "knowledge-services"));
-  const mcRoot = resolve(option(argv, "mc-root") ?? join(repository, "..", "..", "platform", "mission-control"));
+  const ksRoot = resolve(option(argv, "ks-root") ?? join(repository, "..", "..", "platform", "agent-knowledge-services"));
+  const mcRoot = resolve(option(argv, "mc-root") ?? join(repository, "..", "..", "platform", "agentic-mission-control"));
   let workdir = null;
   let mcInstallationId = option(argv, "mc-installation-id");
   let remote = null;

@@ -1,7 +1,7 @@
 """Build 08 loop 8 (candidate G): the AI Engineer side of the knowledge-loop watch mission that Mission Control runs on Deep Agents.
 Approved by John 2026-11-15 ("complete them both now. J and G. I approve."). Lab disposable-aieng-build04 only.
 
-Each command is what one Mission Control tool calls (tests/fixtures/aieng_watch_tools.py in platform/mission-control). Every write
+Each command is what one Mission Control tool calls (tests/fixtures/aieng_watch_tools.py in platform/agentic-mission-control). Every write
 carries the Mission Control invocation that caused it: the operation intent has origin_kind `mission_invocation` with mc_mission_id,
 mc_run_id, mc_operation_id, mc_operation_attempt, mc_execution_generation and mc_lane; sweeps and probe runs have origin_kind `mission`
 and the AI Engineer mission row (orchestration.mission) whose budget bounds the work across runs.
@@ -33,7 +33,7 @@ os.makedirs(R.OUT, exist_ok=True)
 WATCHED = {"langgraph": ("LangGraph", "0.6.0"), "langchain": ("LangChain", "1.0.0"), "langchain-core": ("langchain-core", "1.0.0"), "deepagents": ("Deep Agents", "0.7.0")}
 LOOP5_PLAN = {"P14": "p14_checkpoint_ns.py", "P15": "p15_invalid_tool_calls.py", "P16": "p16_command_parent.py", "P17": "p17_mustache_escaping.py",
               "P18": "p18_example_selector.py", "P19": "p19_subagent_context.py"}
-KS = os.path.normpath(os.path.join(C.LAB, "..", "..", "knowledge-services"))
+KS = os.path.normpath(os.path.join(C.LAB, "..", "..", "agent-knowledge-services"))
 OUT = {}
 
 

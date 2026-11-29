@@ -83,5 +83,5 @@ Two limits, both for the release to `aieng-db` (step S3):
   intent objects live in the same project's Storage; a wipe keeps them, orphaned (counted per bucket in its receipt).
 - These gates are unchanged by the kit. The schema workspace's own connection (local by default) is separate:
   [schema workspace](schema-workspace.md#connection).
-- Mission Control's [`target.toml`](../../../platform/mission-control/deployments/ai-engineer/target.toml) still says
+- Mission Control's [`target.toml`](../../../platform/agentic-mission-control/deployments/ai-engineer/target.toml) still says
   `environment = "production"` and `release.lock.json` pins 1.4.2 (schema brief §3 e, m).

@@ -20,7 +20,7 @@
 | Native write | `verification.record_admitted_claim_verification(claim, use_decision_id, bound_effect_digest, processed_epoch, normalized_values_digest, origin_digest, effect_text, executor)` (EXECUTE: `executor_service`, `verifier_agent`, `control_plane`). In the caller's transaction it does three things. **D-74:** the payload text must hash to the semantic payload digest the component recorded for the decision's bound effect. The payload must name this claim and the sha256 of its statement. It then asserts the admitted use, writes the `claim_verification` intent (**D-75**), the admission-bound receipt and the receipt target, and sets status `verified` |
 | Reader | `api.verified_claims`: claim, use decision, receipt, bound payload and current probe verdicts |
 
-Who issues the decision: only the `knowledge_verification` component, from a sealed run. The harness is `platform/knowledge-services/scripts/experiments/build08-probe-admission/run.ts`: `ResearchCoordinator` over `PostgresResearchBinding`, deterministic and human support observations, a lab seal key. Its exact-use admission (`admitExactUseWithin`) now calls `verification.assert_admitted_use` and falls back to the `research.` form only where that form is installed.
+Who issues the decision: only the `knowledge_verification` component, from a sealed run. The harness is `platform/agent-knowledge-services/scripts/experiments/build08-probe-admission/run.ts`: `ResearchCoordinator` over `PostgresResearchBinding`, deterministic and human support observations, a lab seal key. Its exact-use admission (`admitExactUseWithin`) now calls `verification.assert_admitted_use` and falls back to the `research.` form only where that form is installed.
 
 ## B. Loop 5: rules, ranking, revalidation, triage
 

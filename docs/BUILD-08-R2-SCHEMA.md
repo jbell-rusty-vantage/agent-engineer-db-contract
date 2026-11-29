@@ -38,7 +38,7 @@ Knowledge-side tables after the migration: 171 (catalog 9, content 29, temporal 
 ## D. Consumer impact
 
 - Type contract: `src/api.ts` rewritten for the api views; `src/pre-research.ts`, `src/provenance.ts`, `src/reports.ts` and their package exports removed; `scripts/generate-types.mjs` lists 27 schemas.
-- `platform/knowledge-services/packages/knowledge-db` references `corpus.` (about 62) and `research.report*` (about 20) and breaks against this schema. Recorded for RV21; not fixed here.
+- `platform/agent-knowledge-services/packages/knowledge-db` references `corpus.` (about 62) and `research.report*` (about 20) and breaks against this schema. Recorded for RV21; not fixed here.
 - `ai-engineer-service`: search payload/response compatible by inspection; its lab proof was not re-run.
 
 **Loop 2 (2026-11-10):** the follow-on migration `20261109130000_build08_loop2_numbers_compute_apis.sql` (benchmarks, compute, symbols, APIs, advisories, registry, paper levels) is recorded in [BUILD-08-LOOP2-SCHEMA](BUILD-08-LOOP2-SCHEMA.md).
