@@ -14,7 +14,7 @@ disposable lab".
 ## Drive it
 
 ```sh
-npm run lab:schema                       # the Build 04 lab (disposable-aieng-build04)
+npm run lab:schema                       # the restored research lab when its configuration is present
 npm run lab:schema -- --keep-running     # leave the lab database up afterwards
 npm run lab:schema -- --workdir <another disposable workdir> --out <dir>
 ```

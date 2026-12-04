@@ -101,3 +101,18 @@ sources = ["platform/agentic-mission-control/config/planes.toml", "docs/state/20
 
 [plane.lab-aieng-build04.roles]
 admin = { container = "supabase_db_disposable-aieng-build04", verified = false }
+
+[plane.lab-aieng-research]
+kind = "postgres"
+domain = "aieng"
+location = "local"
+posture = "protected-local"
+container = "supabase_db_disposable-aieng-research-012"
+port = 55722
+database = "postgres"
+workdir = "platform/ai-engineer-research-2026-11-02/research-lab"
+up = "docker start supabase_db_disposable-aieng-research-012"
+sources = ["platform/ai-engineer-research-2026-11-02/research-lab/supabase/config.toml"]
+
+[plane.lab-aieng-research.roles]
+admin = { container = "supabase_db_disposable-aieng-research-012", verified = true }

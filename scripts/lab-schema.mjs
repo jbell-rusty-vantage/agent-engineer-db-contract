@@ -6,7 +6,7 @@
 //   node scripts/lab-schema.mjs [--workdir <lab workdir>] [--out <dir>] [--no-start] [--keep-running] [--no-types]
 //
 // --workdir       the lab's Supabase workdir (the folder that holds supabase/config.toml). Default: KNOWLEDGE_LAB_WORKDIR,
-//                 else platform/ai-engineer-research-2026-11-02/lab next to this repository.
+//                 else the restored research-lab workdir when present, or the original lab workdir.
 // --out           output folder. Default: platform/ai-engineer-research-2026-11-02/schema-units/schema (the schema workspace),
 //                 or <workdir>/schema when --workdir is given.
 // --no-start      refuse when the lab database is not running, instead of starting it.
@@ -30,7 +30,10 @@ import { introspect } from "./schema-workspace/lib/introspect.mjs";
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
 const supabaseCli = path.join(repositoryRoot, "node_modules", "supabase", "dist", "supabase.js");
-const DEFAULT_WORKDIR = path.resolve(repositoryRoot, "..", "..", "platform", "ai-engineer-research-2026-11-02", "lab");
+const researchRoot = path.resolve(repositoryRoot, "..", "..", "platform", "ai-engineer-research-2026-11-02");
+const restoredWorkdir = path.join(researchRoot, "research-lab");
+const DEFAULT_WORKDIR = existsSync(path.join(restoredWorkdir, "supabase", "config.toml"))
+  ? restoredWorkdir : path.join(researchRoot, "lab");
 const DEFAULT_OUT = path.resolve(repositoryRoot, "..", "..", "platform", "ai-engineer-research-2026-11-02", "schema-units", "schema");
 
 class Refused extends Error {}
@@ -77,9 +80,21 @@ function ensureRunning(workdir, project, allowStart) {
   let container = inspectContainer(project);
   let started = false;
   if (!container?.State?.Running) {
-    if (!allowStart) throw new Refused(`LAB_NOT_RUNNING: start it with \`npx supabase db start --workdir "${workdir}"\` or drop --no-start`);
-    const result = runSupabase(["db", "start"], workdir);
+    if (!allowStart) throw new Refused(`LAB_NOT_RUNNING: start the lab or drop --no-start`);
+    const retained = project === "disposable-aieng-research-012";
+    if (retained && (!container || container.Config.Labels["com.supabase.cli.project"] !== project ||
+        realpathSync(container.Config.Labels["com.supabase.cli.workdir"] ?? ".") !== workdir)) {
+      throw new Refused("RESTORED_LAB_CONTAINER_REQUIRED");
+    }
+    const result = retained
+      ? spawnSync("docker", ["start", container.Id], { encoding: "utf8", windowsHide: true })
+      : runSupabase(["db", "start"], workdir);
     if (result.status !== 0) throw new Error(`LAB_START_FAILED: ${(result.stderr || result.stdout).trim().slice(-800)}`);
+    if (retained) {
+      execFileSync("docker", ["exec", container.Id, "sh", "-c",
+        "for n in $(seq 1 60); do pg_isready -q -U postgres -d postgres && exit 0; sleep 1; done; exit 1"],
+      { windowsHide: true, timeout: 90_000 });
+    }
     container = inspectContainer(project);
     started = true;
   }
@@ -215,7 +230,7 @@ function renderFrontPage({ stamp, ir, enrichment, comparison, schemas, relativeW
     `Generated ${stamp.generated_at} from the running lab database by \`npm run lab:schema\` in the [contract repository](${relativeContract}/AGENTS.md). Do not edit these files; run the command again.`, "",
     "<a id=\"where\"></a>", "## Where the lab schema lives", "",
     "| Form | Where | Notes |", "| --- | --- | --- |",
-    `| The live database | Docker volume ${code(`supabase_db_${stamp.project}`)}, loopback port ${stamp.db_port} | The data survives a stop. Its Supabase workdir is this folder's parent (${code(relativeWorkdir)}) |`,
+      `| The live database | Docker volume ${code(`supabase_db_${stamp.project}`)}, loopback port ${stamp.db_port} | The data survives a stop. [Supabase workdir](${relativeWorkdir}) |`,
     `| As SQL | [supabase/migrations](${relativeContract}/supabase/migrations) and [supabase/drafts](${relativeContract}/supabase/drafts) in the contract repository | The only place a schema change is written. ${stamp.repository.migration_files} migrations, head ${code(stamp.repository.migration_head)} |`,
     "| Readable, current | this folder: [schemas](#schemas), [vocabularies](VOCABULARIES.md) | Rebuilt from the database on every run |",
     "| TypeScript types, current | [database.types.ts](database.types.ts) | Generated from the database by the pinned Supabase CLI |",
@@ -323,7 +338,9 @@ async function main(argv) {
     process.stdout.write(`${JSON.stringify({ written: outDir, started_database: startedHere, ...stamp }, null, 2)}\n`);
   } finally {
     if (startedHere && !options.keepRunning) {
-      const result = runSupabase(["stop"], workdir);
+      const result = project === "disposable-aieng-research-012"
+        ? spawnSync("docker", ["stop", `supabase_db_${project}`], { encoding: "utf8", windowsHide: true })
+        : runSupabase(["stop"], workdir);
       if (result.status !== 0) process.stderr.write(`LAB_STOP_FAILED: ${(result.stderr || result.stdout).trim().slice(-400)}\n`);
     }
   }

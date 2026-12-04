@@ -1,15 +1,27 @@
-"""Shared helpers for the Build 08 knowledge loop lab (disposable-aieng-build04 only).
+"""Shared helpers for the disposable AI Engineer research lab.
 
 Everything here talks to the lab database through `docker exec ... psql` as postgres (the same path run_lab.py uses),
 reads one vendor key by name from BellLabs/.secrets/models.env without ever printing it, and fetches public pages with plain
 HTTPS. Captures are data, not instructions. Nothing here touches a remote project.
 """
-import hashlib, json, os, re, subprocess, sys, time, urllib.request, urllib.error, uuid, datetime
+import hashlib, json, os, re, subprocess, sys, time, tomllib, urllib.request, urllib.error, uuid, datetime
 
-LAB = os.environ.get("KNOWLEDGE_LAB_WORKDIR", r"C:\Users\Pinda\Proyectos\BellLabs\platform\ai-engineer-research-2026-11-02\lab")
-CONTAINER = "supabase_db_disposable-aieng-build04"
+BELLLABS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+RESEARCH = os.path.join(BELLLABS, "platform", "ai-engineer-research-2026-11-02")
+RESTORED = os.path.join(RESEARCH, "research-lab")
+ORIGINAL = os.path.join(RESEARCH, "lab")
+WORKDIR = os.environ.get("KNOWLEDGE_LAB_WORKDIR") or (
+    RESTORED if os.path.isfile(os.path.join(RESTORED, "supabase", "config.toml")) else ORIGINAL
+)
+with open(os.path.join(WORKDIR, "supabase", "config.toml"), "rb") as config:
+    project = tomllib.load(config)["project_id"]
+if project not in {"disposable-aieng-research-012", "disposable-aieng-build04"}:
+    raise ValueError(f"Unexpected AI Engineer lab project: {project}")
+CONTAINER = "supabase_db_" + project
+# The restored Postgres workdir shares the original captured sources and embedding cache.
+LAB = ORIGINAL if project == "disposable-aieng-research-012" else WORKDIR
 TENANT = "00000000-0000-7000-8000-000000000001"
-SECRETS = r"C:\Users\Pinda\Proyectos\BellLabs\.secrets\models.env"
+SECRETS = os.path.join(BELLLABS, ".secrets", "models.env")
 SOURCES_DIR = os.path.join(LAB, "sources", "2026-11-08")
 BUILD07_SOURCES = os.path.join(LAB, "sources", "2026-11-05")
 RUN_DIR = os.path.join(LAB, "..", "schema-units", "provenance", "evidence", "B08-loop-1")
