@@ -86,9 +86,9 @@ export const PINS = Object.freeze({
   // installed or upgraded in place by `mc-db-contract install <version> --url-env <NAME>` from Mission Control's .venv. The
   // version's schema.sql digest is pinned; change the three lines together for a new Mission Control cut.
   missionControl: {
-    version: "2.0.0",
-    schemaPath: "packages/mission-control-db-contract/versions/2.0.0/schema.sql",
-    schemaSha256: "19fd1a4cd647d847e94d307f20986c6d8cee6233d42e2a47d141e81bc268c9c9",
+    version: "2.0.1",
+    schemaPath: "packages/mission-control-db-contract/versions/2.0.1/schema.sql",
+    schemaSha256: "2e1ea97ba16dfdbb4f9a56301e29e1b0a1e516d460d291db4d5b32b7f9ea0227",
   },
 });
 // Mission Control's runtime roles are created by its component, after this repository's migrations on a fresh install,

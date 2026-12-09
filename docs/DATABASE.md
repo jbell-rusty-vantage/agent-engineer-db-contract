@@ -72,17 +72,17 @@ Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, no
 2. From an agent session without the repo tools: the claude.ai Supabase connector (project `wkythqbofmckbuoothhn`) or `docker exec <container> psql` for a lab.
 3. A claim about what is deployed needs a read of that copy now (`util.database_release`, `supabase_migrations.schema_migrations`), not a doc. `AIENG_DB_READER_DSN` is a secret: never print or commit it. The reader holds `pg_read_all_data`, so it can also read `vault` and `auth` unless the owner revokes that.
 
-## State on 2026-12-09, after the 0.13.0 cut (`./dev release status --yes-remote`)
+## State on 2026-12-09, after the 0.13.1 cut (`./dev release status`)
 
 | Plane | Verdict | Detail |
 | --- | --- | --- |
-| accepted | 0.13.0 | 207 migrations (the 0.12.0 chain), head `20261120120000`; pins Mission Control 2.0.0 (schema digest), Knowledge Services 2.5.0 |
-| `aieng-local` | at-accepted | stamped 0.13.0; Mission Control 2.0.0, Knowledge Services 2.5.0 |
+| accepted | 0.13.1 | 207 migrations (the 0.12.0 chain), head `20261120120000`; pins Mission Control 2.0.1 (schema digest), Knowledge Services 2.5.0 |
+| `aieng-local` | at-accepted | stamped 0.13.1; Mission Control 2.0.1, Knowledge Services 2.5.0 |
 | `aieng-db` | drift | stamped 0.12.0; Mission Control 1.13.0 (the pre-refactor lineage, 182 tables) |
 | `lab-aieng-research` | drift | stamped 0.12.0; 23 folded Build 08 drafts |
 | `lab-aieng-build04` | behind | unstamped; 16 accepted migrations missing |
 
-Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the old projection; it installs from empty and upgrades in place from every earlier version (`mc-db-contract prove-upgrade`). Knowledge Services' package is at 2.7.0 and not yet in a release (0.13.0 installs its 2.5.0 component from git history with `--ks-component-root`).
+Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the old projection; 2.0.1 (approved 2026-12-09) lets a query word match inside a word ("site" in "website"). Both install from empty and upgrade in place from every earlier version (`mc-db-contract prove-upgrade`). Knowledge Services' package is at 2.7.0 and not yet in a release (0.13.0 installs its 2.5.0 component from git history with `--ks-component-root`).
 
 ## Next steps (owner decisions of 2026-12-09)
 

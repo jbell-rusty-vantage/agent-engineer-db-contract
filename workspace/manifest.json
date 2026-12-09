@@ -14,7 +14,7 @@
   },
   "build": {
     "catalog_version": "sha256:be7a07f7738a7b614678bf037d2f585e7b659e3dfdfd26f10f939ad86b499df1",
-    "contract_version": "0.13.0",
+    "contract_version": "0.13.1",
     "enrichment_sha256": "sha256:ba0f64891d6d24e5deed0df0b468fbf62f0c52cca20783cffb3cb323a877f277",
     "fingerprint": "sha256:00a911052ebc238d073573ac4f2a32485fe74a14196ce632ca41419ef3a913bf",
     "generated_types_sha256": "sha256:c6e86168c8d3347853169be5fe14bc6212d0e483ef40fca2642d26b42498f07a",
@@ -22,7 +22,7 @@
     "renderer_version": "4.0.0",
     "rules_version": "ingestion-rules.v1@fb66765c367f5fa632271a05eca5e861588b5f89933020dadb4f403d6f996fe2",
     "volatile": {
-      "introspected_at": "2026-12-09T20:53:02.501Z",
+      "introspected_at": "2026-12-09T23:02:33.050Z",
       "source": {
         "kind": "local_disposable"
       }
