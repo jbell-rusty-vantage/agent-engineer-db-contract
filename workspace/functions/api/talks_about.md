@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [api.digest_items, catalog.work, content.document, content.document_about_entity, content.document_node, content.document_representation, content.document_version, content.unit_entity_role], writes: [] }
 tokens: [api, talks_about, api.talks_about]
 defined_in: ["20261110140000_build08_loop3_libraries_talks_capabilities.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # api.talks_about
 

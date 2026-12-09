@@ -13,7 +13,7 @@ raises: [event object kind mismatch, event subject kind mismatch, no open knowle
 touches: { reads: [catalog.entity, temporal.event_kind], writes: [temporal.event, temporal.event_occurrence] }
 tokens: [temporal, assert_event, temporal.assert_event]
 defined_in: ["20260912010400_km_04_temporal.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # temporal.assert_event
 

@@ -7,7 +7,7 @@ queries: [chain.governed_writes, evidence.claim, evidence.claim_verdicts, acquis
 aliases: [governed write, write a claim, agent write, mission write, idempotency key, p_actor, chain write, who may write, write functions]
 provenance: model_assisted
 reviewed: null
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # How do I write the verification chain (claim, probe, verdict, triage, assessment, sweep)?
 

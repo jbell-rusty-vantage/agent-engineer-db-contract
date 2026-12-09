@@ -1013,6 +1013,11 @@ RELEASE_SQL = (
     "FROM util.database_release ORDER BY release_seq DESC LIMIT 1"
 )
 COMPONENT_SQL = "SELECT component_version FROM {table} ORDER BY applied_at DESC LIMIT 1"
+MC_VERSION_SQL = (
+    "SELECT substring(p.prosrc FROM $re$RETURN '([0-9][0-9a-z.]*)'$re$) FROM pg_proc p "
+    "JOIN pg_namespace n ON n.oid = p.pronamespace "
+    "WHERE n.nspname = 'mission_control' AND p.proname = 'contract_version' LIMIT 1"
+)
 COMPONENT_TABLES = {
     "mission_control": "mission_control.component_release",
     "knowledge_verification": "knowledge_verification.component_release",
@@ -1050,7 +1055,14 @@ def _release_of(session: Session) -> dict[str, Any]:
         else []
     )
     components: dict[str, Any] = {}
+    # Mission Control 2.x states its schema version in mission_control.contract_version(), which
+    # only its own logins may call; the function's definition is readable by any login.
+    _, rows, _, _ = session.rows(MC_VERSION_SQL)
+    if rows and rows[0][0]:
+        components["mission_control"] = rows[0][0]
     for name, table in COMPONENT_TABLES.items():
+        if name in components:
+            continue
         _, found, _, _ = session.rows("SELECT to_regclass(%s)::text", (table,))
         if not found or not found[0][0]:
             components[name] = None

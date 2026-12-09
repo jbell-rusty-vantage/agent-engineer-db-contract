@@ -86,6 +86,23 @@ sources = ["aiengineer/agent-engineer-db-contract/docs/DATABASE.md"]
 
 # ------------------------------------------------------------------------------- local planes
 
+[plane.aieng-local]
+kind = "postgres"
+domain = "aieng"
+location = "local"
+posture = "disposable"  # the canonical local AI Engineer database (owner, 2026-12-09): the accepted release, development data only
+container = "supabase_db_disposable-aieng-local"
+port = 55822
+api_port = 55821
+database = "postgres"
+workdir = "aiengineer/aieng-local"
+up = "supabase start --workdir <workdir> -x studio,imgproxy,mailpit,inbucket,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta"
+installer = "scripts/install-ai-engineer.mjs --workdir <workdir> --component-installation-id cc74d3ee-9a16-4fed-8c56-145213f84c73 --no-seal-key --ks-component-root <workdir>/ks-component-2.5.0"
+sources = ["aiengineer/agent-engineer-db-contract/docs/DATABASE.md"]
+
+[plane.aieng-local.roles]
+admin = { container = "supabase_db_disposable-aieng-local", verified = true }
+
 [plane.lab-aieng-build04]
 kind = "postgres"
 domain = "aieng"

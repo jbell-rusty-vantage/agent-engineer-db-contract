@@ -13,7 +13,7 @@ raises: [verification.v1 locator requires available marked metadata-backed captu
 touches: { reads: [], writes: [] }
 tokens: [evidence, validate_locator_capture_lineage, evidence.validate_locator_capture_lineage]
 defined_in: ["20260905013000_verification_legacy_compatibility_and_isolation.sql", "20260906021000_verification_artifact_consumer_admission.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # evidence.validate_locator_capture_lineage
 

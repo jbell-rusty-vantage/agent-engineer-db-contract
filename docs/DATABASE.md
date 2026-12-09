@@ -22,6 +22,7 @@ Biotech is a separate database (`bxnetwiimwhtlrjlbtab`) with its own contract. M
 
 | Plane (`config/planes.toml`) | What it is | Posture |
 | --- | --- | --- |
+| `aieng-local` | **The canonical local database** (owner, 2026-12-09): Supabase workdir `aiengineer/aieng-local`, container `supabase_db_disposable-aieng-local`, port 55822 (API 55821). The one database every service uses locally, always at the accepted release, installed only by `install-ai-engineer.mjs` (the plane's `installer` line in `config/planes.toml`) | Development data. "disposable-" is the installer's local gate |
 | `aieng-db` | Remote Supabase project `wkythqbofmckbuoothhn` ("supabase-blue-ocean") | **Tables disposable.** The owner may wipe and reinstall them |
 | `aieng-storage` | The same project's buckets | **Protected.** `ai-engineer-transcripts` and `matthew-berman-transcripts` are written daily by the source-intake task (`aiengineer/ai-engineer-services/packages/source-intake`, storage objects only, no tables); `research-ingestion-intents` and `ai-engineer-cloud-bucket` cannot be recreated. The installer's wipe never drops a bucket or a storage object; it removes only this repository's own policies and triggers on `storage.objects`, which the reinstall recreates (`scripts/install-target.mjs`) |
 | `lab-aieng-research` | Local container `supabase_db_disposable-aieng-research-012`, port 55722 (`platform/ai-engineer-research-2026-11-02/research-lab`) | Local lab with checkpoints |
@@ -71,21 +72,22 @@ Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, no
 2. From an agent session without the repo tools: the claude.ai Supabase connector (project `wkythqbofmckbuoothhn`) or `docker exec <container> psql` for a lab.
 3. A claim about what is deployed needs a read of that copy now (`util.database_release`, `supabase_migrations.schema_migrations`), not a doc. `AIENG_DB_READER_DSN` is a secret: never print or commit it. The reader holds `pg_read_all_data`, so it can also read `vault` and `auth` unless the owner revokes that.
 
-## State on 2026-12-09 (`./dev release status --yes-remote`)
+## State on 2026-12-09, after the 0.13.0 cut (`./dev release status --yes-remote`)
 
 | Plane | Verdict | Detail |
 | --- | --- | --- |
-| accepted | 0.12.0 | 207 migrations, head `20261120120000`; pins Mission Control 1.9.0, Knowledge Services 2.5.0 |
-| `aieng-db` | drift | 207 migrations, stamped 0.12.0; Mission Control component 1.13.0 (the pre-refactor lineage, 182 tables) |
-| `lab-aieng-research` | at-accepted | stamped 0.12.0; 23 folded Build 08 drafts |
+| accepted | 0.13.0 | 207 migrations (the 0.12.0 chain), head `20261120120000`; pins Mission Control 2.0.0 (schema digest), Knowledge Services 2.5.0 |
+| `aieng-local` | at-accepted | stamped 0.13.0; Mission Control 2.0.0, Knowledge Services 2.5.0 |
+| `aieng-db` | drift | stamped 0.12.0; Mission Control 1.13.0 (the pre-refactor lineage, 182 tables) |
+| `lab-aieng-research` | drift | stamped 0.12.0; 23 folded Build 08 drafts |
 | `lab-aieng-build04` | behind | unstamped; 16 accepted migrations missing |
 
-Outside the release: Mission Control's code is on its new lineage (cut 1.6.55, being renumbered 2.0.0) and Knowledge Services' package is 2.6.0. Neither is in a release yet.
+Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the old projection; it installs from empty and upgrades in place from every earlier version (`mc-db-contract prove-upgrade`). Knowledge Services' package is at 2.7.0 and not yet in a release (0.13.0 installs its 2.5.0 component from git history with `--ks-component-root`).
 
 ## Next steps (owner decisions of 2026-12-09)
 
-1. Mission Control renumbers its post-refactor lineage to 2.0.0, so versions only go up.
-2. Cut 0.13.0: pin Mission Control 2.0.0 and Knowledge Services 2.6.0.
-3. One shared local Supabase database at the accepted release, installed by `install-ai-engineer.mjs`; Mission Control's `./dev up` points at it and keeps only Temporal and object storage in its own compose.
+1. Done: Mission Control's post-refactor lineage is 2.0.0.
+2. Done: 0.13.0 pins Mission Control 2.0.0. Still to do: pin Knowledge Services 2.7.0 (a binding migration here).
+3. Done: the canonical local database `aieng-local` exists at the accepted release. Still to do: Mission Control's `./dev up` points at it and keeps only Temporal and object storage in its own compose.
 4. Generated types for both languages from that database: TypeScript (`src/database.generated.ts`, today) and Python (to add), consumed by pinned release.
-5. Promote to `aieng-db` when the owner says so; `./dev release status --yes-remote` must then say `at-accepted`.
+5. Promote to `aieng-db` when the owner says so; `./dev release status --yes-remote` must then say `at-accepted`. The remote identity gate still calls the removed `mission-db inspect` and must be reworked first.

@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [catalog.entity, evidence.segment_support, temporal.knowledge_head, temporal.segment, temporal.stream], writes: [] }
 tokens: [api, model_offerings_at, api.model_offerings_at]
 defined_in: ["20261108120000_build08_r2_knowledge_continuum.sql", part4_views_seeds.sql]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # api.model_offerings_at
 

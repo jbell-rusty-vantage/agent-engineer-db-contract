@@ -13,7 +13,7 @@ raises: ["name one fact, one event or one relationship", no such fact, no such r
 touches: { reads: [catalog.entity, catalog.relationship, evidence.attribution, evidence.claim, evidence.locator, evidence.segment_support, evidence.source, evidence.source_capture, temporal.correction_reason, temporal.event, temporal.event_occurrence, temporal.segment, temporal.stream], writes: [] }
 tokens: [api, change_explanation, api.change_explanation]
 defined_in: ["20261119120000_build09_rv01_change_reasons_identity_proposals.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # api.change_explanation
 

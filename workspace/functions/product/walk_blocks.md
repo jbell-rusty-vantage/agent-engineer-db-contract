@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [authoring.block_type, authoring.deployment, authoring.revision_binding, authoring.work, authoring.work_revision], writes: [authoring.revision_block] }
 tokens: [product, walk_blocks, product.walk_blocks]
 defined_in: ["20261105010300_product_api.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # product.walk_blocks
 

@@ -14,20 +14,20 @@
   },
   "build": {
     "catalog_version": "sha256:be7a07f7738a7b614678bf037d2f585e7b659e3dfdfd26f10f939ad86b499df1",
-    "contract_version": "0.12.0",
+    "contract_version": "0.13.0",
     "enrichment_sha256": "sha256:ba0f64891d6d24e5deed0df0b468fbf62f0c52cca20783cffb3cb323a877f277",
-    "fingerprint": "sha256:de0b4820cecdeddbd47ba0b505e320596d6eaef1d3a056fdb1e8fadfac25687c",
+    "fingerprint": "sha256:00a911052ebc238d073573ac4f2a32485fe74a14196ce632ca41419ef3a913bf",
     "generated_types_sha256": "sha256:c6e86168c8d3347853169be5fe14bc6212d0e483ef40fca2642d26b42498f07a",
     "migration_head": "20261120120000",
     "renderer_version": "4.0.0",
     "rules_version": "ingestion-rules.v1@fb66765c367f5fa632271a05eca5e861588b5f89933020dadb4f403d6f996fe2",
     "volatile": {
-      "introspected_at": "2026-11-20T20:15:50.486Z",
+      "introspected_at": "2026-12-09T20:53:02.501Z",
       "source": {
         "kind": "local_disposable"
       }
     },
-    "workspace_fingerprint": "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+    "workspace_fingerprint": "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
   },
   "entry_points": [
     "START_HERE.md",
@@ -55,9 +55,9 @@
   "sizes": {
     "files": 976,
     "largest": {
-      "bytes": 5460383,
+      "bytes": 5460527,
       "path": "schema-ir.json"
     },
-    "total_bytes": 9379523
+    "total_bytes": 9379811
   }
 }

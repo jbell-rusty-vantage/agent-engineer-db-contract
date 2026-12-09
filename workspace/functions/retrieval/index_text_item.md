@@ -13,7 +13,7 @@ raises: [empty text cannot be indexed, private items need a workspace, "unknown 
 touches: { reads: [catalog.entity, retrieval.projection_procedure, retrieval.vector_space, retrieval.vector_space_version], writes: [retrieval.projection_target, retrieval.search_projection, retrieval.vector_item] }
 tokens: [retrieval, index_text_item, retrieval.index_text_item]
 defined_in: ["20261108120000_build08_r2_knowledge_continuum.sql", "20261110140000_build08_loop3_libraries_talks_capabilities.sql", part3_retrieval.sql]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # retrieval.index_text_item
 

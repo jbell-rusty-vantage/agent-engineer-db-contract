@@ -13,7 +13,7 @@ raises: [verification metadata requires complete generated parent edges before c
 touches: { reads: [orchestration.artifact_lineage], writes: [] }
 tokens: [orchestration, validate_verification_parent_edge_completeness, orchestration.validate_verification_parent_edge_completeness]
 defined_in: ["20260906020000_verification_artifact_contract_marker.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # orchestration.validate_verification_parent_edge_completeness
 

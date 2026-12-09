@@ -7,7 +7,7 @@ queries: [catalog.software_releases, ours.modules_affected_by_release, evidence.
 aliases: [release impact, affected by release, new version, what breaks, revalidate after release, flywheel, upgrade impact]
 provenance: model_assisted
 reviewed: null
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # What does a software release affect (our modules, probes, releases)?
 

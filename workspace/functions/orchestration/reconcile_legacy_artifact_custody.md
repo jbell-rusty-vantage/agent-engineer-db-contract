@@ -13,7 +13,7 @@ raises: [artifact reconciliation identity mismatch, artifact reconciliation stat
 touches: { reads: [], writes: [orchestration.artifact] }
 tokens: [orchestration, reconcile_legacy_artifact_custody, orchestration.reconcile_legacy_artifact_custody]
 defined_in: ["20260914010300_receipt_custody_reconciliation.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # orchestration.reconcile_legacy_artifact_custody
 

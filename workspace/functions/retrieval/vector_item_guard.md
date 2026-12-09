@@ -13,7 +13,7 @@ raises: [retrieval.vector_item is append-only, vector successor must be newer an
 touches: { reads: [retrieval.vector_item], writes: [] }
 tokens: [retrieval, vector_item_guard, retrieval.vector_item_guard]
 defined_in: ["20260826001000_retrieval.sql", "20260903010200_knowledge_runtime_security.sql", "20261108120000_build08_r2_knowledge_continuum.sql", "20261108120200_build08_r2_fixups2.sql", part3_retrieval.sql]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # retrieval.vector_item_guard
 

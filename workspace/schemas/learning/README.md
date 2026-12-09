@@ -6,7 +6,7 @@ lens: ours
 domains: [learning]
 relations: 14
 functions: 0
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # learning
 
@@ -16,7 +16,7 @@ Lens `ours`. Domains: [`learning`](../../domains/learning.md).
 | --- | --- | --- | --- | --- |
 | [`appeal`](../../relations/learning/appeal.md) | table | unknown | — | → `auth.users`, → `learning.submission`, → `learning.assessment_result` |
 | [`assessment_result`](../../relations/learning/assessment_result.md) | table | unknown | — | → `orchestration.artifact`, → `authoring.work_revision`, → `learning.submission` |
-| [`attempt`](../../relations/learning/attempt.md) | table | small | — | → `auth.users`, → `curriculum.requirement_option`, → `authoring.release_item`, → `learning.release_adoption` |
+| [`attempt`](../../relations/learning/attempt.md) | table | unknown | — | → `auth.users`, → `curriculum.requirement_option`, → `authoring.release_item`, → `learning.release_adoption` |
 | [`credit`](../../relations/learning/credit.md) | table | unknown | — | → `auth.users`, → `curriculum.requirement`, → `curriculum.release_transition`, → `learning.release_adoption` |
 | [`criterion_result`](../../relations/learning/criterion_result.md) | table | unknown | — | → `auth.users`, → `learning.grading_run` |
 | [`enrollment`](../../relations/learning/enrollment.md) | table | unknown | — | → `auth.users`, → `authoring.distribution`, → `authoring.workspace` |

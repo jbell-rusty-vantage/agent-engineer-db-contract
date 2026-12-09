@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [catalog.entity, content.unit_entity_role], writes: [] }
 tokens: [api, unit_entities, api.unit_entities]
 defined_in: ["20261110140000_build08_loop3_libraries_talks_capabilities.sql", "20261110140200_build08_loop3_fixups2.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # api.unit_entities
 

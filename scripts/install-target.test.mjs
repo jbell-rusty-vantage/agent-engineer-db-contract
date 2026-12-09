@@ -305,17 +305,10 @@ describe("target gates", () => {
 });
 
 describe("pins", () => {
-  const mcLock = join(mcRoot, PINS.missionControl.lockPath);
-  it("Mission Control 1.9.0: the Sprint OC lock's bytes and the release root agree", { skip: !existsSync(mcLock) && "MC Sprint OC lock not present" }, () => {
-    const bytes = readFileSync(mcLock);
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), PINS.missionControl.lockFileSha256);
-    const lock = JSON.parse(bytes.toString("utf8"));
-    assert.equal(lock.app, "ai-engineer");
-    assert.equal(lock.component_version, PINS.missionControl.version);
-    assert.equal(resolve(dirname(mcLock), lock.release_root), resolve(mcRoot, PINS.missionControl.releaseRoot), "the lock's release_root is the explicit default");
-    const release = JSON.parse(readFileSync(join(mcRoot, PINS.missionControl.releaseRoot, "manifest.json"), "utf8"));
-    assert.equal(release.component_version, PINS.missionControl.version);
-    assert.ok(release.supported_reader_versions.includes(PINS.missionControl.readerVersion));
+  const mcSchema = join(mcRoot, PINS.missionControl.schemaPath);
+  it("Mission Control: the pinned schema version's bytes match the pinned digest", { skip: !existsSync(mcSchema) && "MC checkout not present" }, () => {
+    assert.equal(createHash("sha256").update(readFileSync(mcSchema)).digest("hex"), PINS.missionControl.schemaSha256);
+    assert.match(PINS.missionControl.schemaPath, new RegExp(`/versions/${PINS.missionControl.version.replaceAll(".", "\\.")}/schema\\.sql$`));
   });
   it("the KS pin is one line and matches the component at --ks-root (default: the KS main checkout)", { skip: !existsSync(ksCli) && "KS dist not built" }, () => {
     assert.deepEqual(Object.keys(KS_COMPONENT_PIN), ["version", "digest"]);
@@ -690,7 +683,7 @@ describe("real PostgreSQL: full chain, remote-like state, dry-run, all-or-nothin
     assert.equal(again.body.changed, true);
     const receipt = JSON.parse(readFileSync(join(dir, "install-3", "install-receipt.json"), "utf8"));
     assert.equal(receipt.target.identity.status, "evidence");
-    assert.equal(receipt.pins.missionControl.version, "1.9.0");
+    assert.equal(receipt.pins.missionControl.version, PINS.missionControl.version);
     assert.deepEqual((await sql("select installation_id::text as id from mission_control.application_installation")).map((r) => r.id), [id]);
     const repeat = install(join(dir, "install-4"), ["--identity-evidence", evidenceFile]);
     assert.equal(repeat.status, 0, repeat.out);
@@ -865,7 +858,7 @@ describe("real PostgreSQL: KS component 2.4.0 → 2.5.0 upgrade in place (with M
     const first = run(copy, join(dir, "install-240"), ["--ks-component-root", component240]);
     assert.equal(first.status, 0, first.out);
     assert.equal(first.receipt.pins.component.version, "2.4.0");
-    assert.equal(first.receipt.pins.missionControl.version, "1.9.0");
+    assert.equal(first.receipt.pins.missionControl.version, PINS.missionControl.version);
     assert.equal((await componentKeys()).at(-1), "0007_server_clock_and_required_values_digest");
     const upgrade = run(join(repository, "scripts", "install-ai-engineer.mjs"), join(dir, "install-250"));
     assert.equal(upgrade.status, 0, upgrade.out);
@@ -884,82 +877,5 @@ describe("real PostgreSQL: KS component 2.4.0 → 2.5.0 upgrade in place (with M
   });
 });
 
-// ----------------------------------------------------------------------------------- MC common upgrade in place
-// The remotes run MC 1.8.0; the pin is 1.9.0. A copy of this installer that differs only in the MC pin (the Sprint OC
-// 1.8.0 lock, kept beside the 1.9.0 one) installs 1.8.0; the real installer then upgrades in place and repeats.
-const MC_180 = {
-  version: "1.8.0",
-  lockPath: "docs/specs/provider-consolidation-2026-10/sprint-oc/release/locks-180/ai-engineer/release.lock.json",
-  lockFileSha256: "c953cccb473d7c7d123dc36b32fdbdd78dd9689e8ea9707335c9bd22f80b3a0a",
-  releaseRoot: "packages/mission-control-db-contract/releases/1.8.0/component",
-};
-function mcPinnedInstallerCopy(dest, pin) {
-  let src = readFileSync(pinnedInstallerCopy(dest, KS_COMPONENT_PIN), "utf8");
-  for (const key of ["version", "lockPath", "lockFileSha256", "releaseRoot"]) {
-    const field = new RegExp(`(missionControl: \\{[\\s\\S]*?\\n    ${key}: )"[^"]*"`);
-    assert.match(src, field);
-    src = src.replace(field, `$1${JSON.stringify(pin[key])}`);
-  }
-  writeFileSync(dest, src);
-  return dest;
-}
+// Mission Control's upgrade paths (to 2.0.0 from every earlier version) are proven by `mc-db-contract prove-upgrade`.
 
-describe("real PostgreSQL: MC common 1.8.0 → 1.9.0 upgrade in place", { skip: (!realReady || !existsSync(join(mcRoot, MC_180.lockPath))) && "needs INSTALL_WIPE_PG_ADMIN_DSN, INSTALL_WIPE_PG_CONTAINER and both Sprint OC locks" }, () => {
-  const suffix = randomUUID().slice(0, 8);
-  const database = `disposable_mcup_${suffix}`;
-  const ref = `disposable-mcup-${suffix}`;
-  const id = randomUUID();
-  const dir = join(scratch, `mcup-${suffix}`);
-  let pg;
-  let dsn;
-  let targetPath;
-  let copy;
-  const sql = async (text) => { const c = new pg.Client({ connectionString: dsn.replace("?sslmode=disable", "") }); await c.connect(); try { return (await c.query(text)).rows; } finally { await c.end(); } };
-  const run = (script, stateDir) => {
-    const r = spawnSync(process.execPath, [script, "--remote-reinstall", "--no-seal-key", "--target", targetPath, "--confirm-target", `${ref}:${id}`, "--component-installation-id", id, "--state-dir", stateDir, ...mcRootArgs],
-      { cwd: repository, env: process.env, encoding: "utf8", windowsHide: true, timeout: 1_200_000 });
-    let body = null;
-    try { body = JSON.parse(r.stdout.trim().split("\n").at(-1)); } catch { /* crashed */ }
-    const receiptFile = join(stateDir, "install-receipt.json");
-    return { status: r.status, body, out: (r.stdout + r.stderr).slice(-1200), receipt: existsSync(receiptFile) ? JSON.parse(readFileSync(receiptFile, "utf8")) : null };
-  };
-  const step = (receipt, name) => receipt.steps.find((s) => s.step === name);
-
-  before(async () => {
-    const prepared = await prepareStubDatabase({ cluster, adminDsn: ADMIN, database, ksCli, installComponent: false });
-    pg = prepared.pg;
-    dsn = `${prepared.dsn}?sslmode=disable`;
-    process.env.INSTALL_WIPE_TARGET_DSN = dsn;
-    const url = new URL(dsn);
-    targetPath = writeTarget(dir, "target.toml", { ref, id, port: Number(url.port || 5432), user: decodeURIComponent(url.username), database });
-    copy = mcPinnedInstallerCopy(join(dir, "install-ai-engineer.mc-1.8.0.mjs"), MC_180);
-  });
-  after(async () => {
-    if (!pg) return;
-    const admin = new pg.Client({ connectionString: ADMIN }); await admin.connect();
-    await admin.query(`drop database if exists ${database} with (force)`); await admin.end();
-  });
-
-  it("installs MC 1.8.0, upgrades to 1.9.0 applying only 0066 and 0067, then repeats with changed: false", async () => {
-    assert.equal(PINS.missionControl.version, "1.9.0");
-    const first = run(copy, join(dir, "install-180"));
-    assert.equal(first.status, 0, first.out);
-    assert.equal(first.receipt.pins.missionControl.version, "1.8.0");
-    assert.equal((await sql("select max(migration_key) as k from mission_control.component_release"))[0].k, "0064_search_extension_privileges");
-    const upgrade = run(join(repository, "scripts", "install-ai-engineer.mjs"), join(dir, "install-190"));
-    assert.equal(upgrade.status, 0, upgrade.out);
-    assert.equal(upgrade.body.changed, true);
-    const mc = step(upgrade.receipt, "mission-control");
-    assert.equal(mc.status, "applied");
-    assert.deepEqual(mc.details.applied, ["0066_collection_member_assessments", "0067_knowledge_handle_trusted_operations"]);
-    assert.equal(mc.details.verifyStatus, "verified");
-    assert.equal(step(upgrade.receipt, "component").status, "current");
-    assert.equal(step(upgrade.receipt, "domain-migrations").status, "current");
-    assert.equal(step(upgrade.receipt, "custody-grants").status, "verified");
-    assert.match((await sql("select pg_get_constraintdef(oid) as d from pg_constraint where conname = 'knowledge_operation_handle_operation_check'"))[0].d, /'report\.observe'/);
-    const repeat = run(join(repository, "scripts", "install-ai-engineer.mjs"), join(dir, "install-190-repeat"));
-    assert.equal(repeat.status, 0, repeat.out);
-    assert.equal(repeat.body.changed, false);
-    assert.equal(step(repeat.receipt, "mission-control").status, "current");
-  });
-});

@@ -13,7 +13,7 @@ raises: [artifact blob address custody collision]
 touches: { reads: [orchestration.artifact], writes: [] }
 tokens: [orchestration, guard_artifact_blob_alias, orchestration.guard_artifact_blob_alias]
 defined_in: ["20260914010000_artifact_logical_custody.sql", "20260914010100_artifact_legacy_registration_compatibility.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # orchestration.guard_artifact_blob_alias
 

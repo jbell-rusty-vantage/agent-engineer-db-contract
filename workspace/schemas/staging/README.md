@@ -6,7 +6,7 @@ lens: corpus
 domains: [staging]
 relations: 4
 functions: 0
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # staging
 
@@ -14,9 +14,9 @@ Typed candidates, discovery results, mentions, identity resolution. Lens `corpus
 
 | Relation | Kind | Rows | Summary | Key edges |
 | --- | --- | --- | --- | --- |
-| [`candidate`](../../relations/staging/candidate.md) | table | none | Proposed identity awaiting resolution; not a draft fact. | → `taxonomy.entity_kind`, → `catalog.entity`, → `evidence.source` |
+| [`candidate`](../../relations/staging/candidate.md) | table | unknown | Proposed identity awaiting resolution; not a draft fact. | → `taxonomy.entity_kind`, → `catalog.entity`, → `evidence.source` |
 | [`identity_match`](../../relations/staging/identity_match.md) | table | unknown | Scored match between a candidate and an existing entity. | → `staging.candidate`, → `catalog.entity` |
-| [`resolution_decision`](../../relations/staging/resolution_decision.md) | table | none | create, match, reject, or defer decision with a receipt. | → `staging.candidate`, → `catalog.entity`, → `orchestration.operation_receipt` |
+| [`resolution_decision`](../../relations/staging/resolution_decision.md) | table | unknown | create, match, reject, or defer decision with a receipt. | → `staging.candidate`, → `catalog.entity`, → `orchestration.operation_receipt` |
 | [`vetting_decision`](../../relations/staging/vetting_decision.md) | table | unknown | admit, reject, or defer vetting decision with a receipt. | → `staging.candidate`, → `orchestration.operation_receipt` |
 
 Functions: none.

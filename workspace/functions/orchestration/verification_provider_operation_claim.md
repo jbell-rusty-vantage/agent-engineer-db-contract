@@ -13,7 +13,7 @@ raises: [provider attempt active closed-scope lease claim required, provider att
 touches: { reads: [orchestration.verification_provider_reconciliation], writes: [] }
 tokens: [orchestration, verification_provider_operation_claim, orchestration.verification_provider_operation_claim]
 defined_in: ["20260906031300_verification_provider_operation_scope.sql", "20260906032800_verification_provider_reconciliation_ledger.sql", "20260907013000_verification_semantic_provider_observation.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # orchestration.verification_provider_operation_claim
 

@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [orchestration.operation_intent, orchestration.operation_receipt, temporal.knowledge_batch], writes: [] }
 tokens: [retrieval, history_receipt_k, retrieval.history_receipt_k]
 defined_in: ["20260914011100_retrieval_history.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # retrieval.history_receipt_k
 

@@ -13,7 +13,7 @@ raises: [expected knowledge head required, knowledge batch already open, rebase_
 touches: { reads: [], writes: [temporal.knowledge_head] }
 tokens: [temporal, lock_knowledge_head, temporal.lock_knowledge_head]
 defined_in: ["20260914010900_content_link_head_lock.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # temporal.lock_knowledge_head
 

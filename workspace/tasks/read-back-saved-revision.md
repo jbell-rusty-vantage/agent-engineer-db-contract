@@ -7,7 +7,7 @@ queries: [ours.works_authored]
 aliases: [my workspaces, shared workspaces, workspace id, can I write, read back, saved structure, what did I save, bindings of a revision, parts of a module, revision structure]
 provenance: model_assisted
 reviewed: null
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # Which workspaces can I write to, and what exactly did I save in this revision?
 

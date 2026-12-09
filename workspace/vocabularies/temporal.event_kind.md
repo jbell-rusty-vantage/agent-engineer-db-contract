@@ -6,7 +6,7 @@ name: event_kind
 rows: 40
 rows_sha256: "sha256:70eedf990206b61633ce9799f1749c3dc32e25a87c6f725562fa1d31b9af045a"
 codes: [advisory_published, benchmark_run_completed, dissolved, event_announced, event_held, founded, funding_announced, funding_closed, hired, left, media_published, model_version_released, offering_deprecated, offering_retired, offering_started, price_changed, product_announced, product_discontinued, product_generally_available, protocol_feature_introduced, protocol_version_published, release_published, release_yanked, renamed, repo_archived, repo_created, repo_made_private, repo_made_public, repo_renamed, repo_transferred, repo_unarchived, split_out, stewardship_transferred, story_corrected, story_published, story_retracted, talk_delivered, transaction_announced, transaction_cancelled, transaction_closed]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # temporal.event_kind
 

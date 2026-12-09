@@ -6,7 +6,7 @@ lens: corpus
 domains: [retrieval]
 relations: 37
 functions: 35
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # retrieval
 
@@ -29,7 +29,7 @@ Vector spaces, vector catalog, retrieval plans/runs, evidence packets. Lens `cor
 | [`evidence_packet`](../../relations/retrieval/evidence_packet.md) | table | unknown | Assembled evidence bundle for one question. | → `orchestration.artifact`, → `retrieval.retrieval_run` |
 | [`packet_member`](../../relations/retrieval/packet_member.md) | table | unknown | One member of an evidence packet — a verified claim, a guidance item or a source-faithful… | → `evidence.claim`, → `guidance.item`, → `retrieval.evidence_packet`, → `retrieval.search_projection` |
 | [`projection_procedure`](../../relations/retrieval/projection_procedure.md) | table | unknown | — | — |
-| [`projection_target`](../../relations/retrieval/projection_target.md) | table | medium | What a search projection is about — exactly one of entity, guidance item, chunk, claim, s… | → `authoring.work_revision`, → `retrieval.retrieval_chunk`, → `evidence.claim`, → `content.document_digest` |
+| [`projection_target`](../../relations/retrieval/projection_target.md) | table | unknown | What a search projection is about — exactly one of entity, guidance item, chunk, claim, s… | → `authoring.work_revision`, → `retrieval.retrieval_chunk`, → `evidence.claim`, → `content.document_digest` |
 | [`publication_switch_receipt`](../../relations/retrieval/publication_switch_receipt.md) | table | unknown | — | → `retrieval.space_publication`, → `retrieval.vector_store_space` |
 | [`retrieval_candidate`](../../relations/retrieval/retrieval_candidate.md) | table | unknown | — | → `retrieval.retrieval_run`, → `retrieval.vector_item` |
 | [`retrieval_candidate_source`](../../relations/retrieval/retrieval_candidate_source.md) | table | unknown | — | → `retrieval.retrieval_candidate`, → `retrieval.search_projection`, → `retrieval.vector_item` |
@@ -38,14 +38,14 @@ Vector spaces, vector catalog, retrieval plans/runs, evidence packets. Lens `cor
 | [`retrieval_policy`](../../relations/retrieval/retrieval_policy.md) | table | unknown | — | — |
 | [`retrieval_policy_version`](../../relations/retrieval/retrieval_policy_version.md) | table | unknown | — | → `retrieval.retrieval_policy` |
 | [`retrieval_run`](../../relations/retrieval/retrieval_run.md) | table | unknown | — | → `knowledge_service.operation`, → `retrieval.retrieval_plan` |
-| [`search_projection`](../../relations/retrieval/search_projection.md) | table | medium | Derived text projection that a vector item points at. | → `retrieval.projection_procedure`, → `retrieval.content_promotion_decision`, → `retrieval.projection_target`, → `content.representation_decision` |
+| [`search_projection`](../../relations/retrieval/search_projection.md) | table | unknown | Derived text projection that a vector item points at. | → `retrieval.projection_procedure`, → `retrieval.content_promotion_decision`, → `retrieval.projection_target`, → `content.representation_decision` |
 | [`search_projection_chunk_support`](../../relations/retrieval/search_projection_chunk_support.md) | table | unknown | Typed, immutable faithful/atomic support for a purpose-specific search projection. | → `retrieval.search_projection`, → `evidence.locator`, → `retrieval.retrieval_chunk` |
 | [`space_publication`](../../relations/retrieval/space_publication.md) | table | unknown | Published vector-space version that search may read. | → `evaluation.promotion_gate_result`, → `knowledge_service.operation`, → `retrieval.content_promotion_decision`, → `retrieval.vector_space_version` |
-| [`vector_item`](../../relations/retrieval/vector_item.md) | table | medium | One searchable item in one space version with lens, source tier and facets; the one thing… | → `content.document_type`, → `retrieval.embedding_item`, → `evaluation.eval_run`, → `retrieval.search_projection` |
+| [`vector_item`](../../relations/retrieval/vector_item.md) | table | unknown | One searchable item in one space version with lens, source tier and facets; the one thing… | → `content.document_type`, → `retrieval.embedding_item`, → `evaluation.eval_run`, → `retrieval.search_projection` |
 | [`vector_item_embedding_1536`](../../relations/retrieval/vector_item_embedding_1536.md) | partitioned table | unknown | Canonical fixed-dimension pgvector storage; legacy vector_item.embedding is compatibility… | → `retrieval.vector_item`, → `retrieval.vector_space_version` |
 | [`vector_space`](../../relations/retrieval/vector_space.md) | table | unknown | Named embedding space (units, digests, entity_cards, assertions, own_content, learner_not… | — |
 | [`vector_space_version`](../../relations/retrieval/vector_space_version.md) | table | unknown | Immutable version of a vector space, including dims and publication lifecycle. | → `retrieval.projection_procedure`, → `evaluation.eval_run`, → `retrieval.vector_space` |
-| [`vector_store`](../../relations/retrieval/vector_store.md) | table | none | — | → `knowledge_service.operation`, → `orchestration.attempt` |
+| [`vector_store`](../../relations/retrieval/vector_store.md) | table | unknown | — | → `knowledge_service.operation`, → `orchestration.attempt` |
 | [`vector_store_document`](../../relations/retrieval/vector_store_document.md) | table | unknown | — | → `knowledge_service.operation`, → `content.document`, → `content.document_version`, → `content.document_representation` |
 | [`vector_store_ingestion_checkpoint`](../../relations/retrieval/vector_store_ingestion_checkpoint.md) | table | unknown | — | → `retrieval.vector_store_ingestion_run` |
 | [`vector_store_ingestion_run`](../../relations/retrieval/vector_store_ingestion_run.md) | table | unknown | — | → `knowledge_service.operation`, → `retrieval.vector_store` |

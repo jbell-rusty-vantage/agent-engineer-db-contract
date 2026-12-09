@@ -13,7 +13,7 @@ raises: [summary representation lineage mismatch, summary requires faithful sour
 touches: { reads: [content.document_node, content.document_representation, content.document_summary, content.document_summary_source, content.transformation_run], writes: [] }
 tokens: [content, check_summary_lineage, content.check_summary_lineage]
 defined_in: ["20260912010600_km_06_content.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # content.check_summary_lineage
 

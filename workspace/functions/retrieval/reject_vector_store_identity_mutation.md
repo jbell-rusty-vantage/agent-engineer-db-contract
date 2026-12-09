@@ -13,7 +13,7 @@ raises: [vector store identity and ownership are immutable]
 touches: { reads: [], writes: [] }
 tokens: [retrieval, reject_vector_store_identity_mutation, retrieval.reject_vector_store_identity_mutation]
 defined_in: ["20260904012000_vector_store_operation_provenance.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # retrieval.reject_vector_store_identity_mutation
 

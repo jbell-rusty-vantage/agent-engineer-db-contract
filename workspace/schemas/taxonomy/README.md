@@ -6,7 +6,7 @@ lens: corpus
 domains: [identity, relationships]
 relations: 9
 functions: 2
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # taxonomy
 
@@ -19,10 +19,10 @@ Versioned multi-facet taxonomies and their enforced assignments. Lens `corpus`. 
 | [`entity_kind`](../../relations/taxonomy/entity_kind.md) | table | small | Closed list of entity kinds with the JSON Schema that validates catalog.entity.attributes… | — |
 | [`facet`](../../relations/taxonomy/facet.md) | table | unknown | — | — |
 | [`facet_version`](../../relations/taxonomy/facet_version.md) | table | unknown | — | → `taxonomy.facet`, → `evaluation.review_task` |
-| [`relationship_kind`](../../relations/taxonomy/relationship_kind.md) | table | unknown | Edge vocabulary with endpoint kinds, temporal flag, and property schema. | — |
-| [`term`](../../relations/taxonomy/term.md) | table | unknown | — | → `taxonomy.facet_version` |
+| [`relationship_kind`](../../relations/taxonomy/relationship_kind.md) | table | small | Edge vocabulary with endpoint kinds, temporal flag, and property schema. | — |
+| [`term`](../../relations/taxonomy/term.md) | table | small | — | → `taxonomy.facet_version` |
 | [`term_relation`](../../relations/taxonomy/term_relation.md) | table | unknown | — | → `taxonomy.term` |
-| [`term_target_kind`](../../relations/taxonomy/term_target_kind.md) | table | unknown | Restricts secondary taxonomy terms to compatible primary entity kinds. | → `taxonomy.entity_kind`, → `taxonomy.term` |
+| [`term_target_kind`](../../relations/taxonomy/term_target_kind.md) | table | small | Restricts secondary taxonomy terms to compatible primary entity kinds. | → `taxonomy.entity_kind`, → `taxonomy.term` |
 
 Functions: [`enforce_facet_cardinality`](../../functions/taxonomy/enforce_facet_cardinality.md), [`enforce_term_target_scope`](../../functions/taxonomy/enforce_term_target_scope.md).
 

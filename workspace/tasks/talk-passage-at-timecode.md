@@ -7,7 +7,7 @@ queries: [catalog.talks, content.talk_segments, content.document_units, vocab.un
 aliases: [timecode, transcript window, quote from talk, at minute, slide at]
 provenance: model_assisted
 reviewed: null
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # What was said in talk X between mm:ss and mm:ss (or where was Y said)?
 

@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [acquisition.attention_policy, acquisition.attention_sweep, catalog.entity, catalog.relationship, orchestration.mission, temporal.event, temporal.event_occurrence], writes: [] }
 tokens: [api, attention_due, api.attention_due]
 defined_in: ["20261113120000_build08_loop4_source_intelligence_experiments.sql", "20261113120100_build08_loop4_fixup_attention_due.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # api.attention_due
 

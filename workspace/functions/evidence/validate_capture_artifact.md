@@ -13,7 +13,7 @@ raises: [capture must bind a same-tenant registered source artifact with matchin
 touches: { reads: [evidence.source, orchestration.artifact], writes: [] }
 tokens: [evidence, validate_capture_artifact, evidence.validate_capture_artifact]
 defined_in: ["20260905010000_verification_persistence_contract.sql", "20260906021000_verification_artifact_consumer_admission.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # evidence.validate_capture_artifact
 

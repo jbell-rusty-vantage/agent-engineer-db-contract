@@ -17,7 +17,9 @@
 //                         else KS_KNOWLEDGE_SEAL_KEY_ID/KS_KNOWLEDGE_SEAL_KEY_FILE/KS_KNOWLEDGE_SEAL_ISSUER/
 //                         KS_KNOWLEDGE_SEAL_RETIRE_KEY_IDS (the generator's install.env). --remote-reinstall
 //                         refuses SEAL_KEY_REQUIRED without a key unless --no-seal-key; local mode warns on stderr
-//   6. mission-control    MC common release via `mission-db plan/apply/verify` with the pinned target lock
+//   6. mission-control    Mission Control's schema (packages/mission-control-db-contract, pinned version and schema
+//                         digest) via `mc-db-contract install <version> --url-env`: a fresh install, or an upgrade
+//                         of the version it holds; then 01's contract check
 //   7. database-release   (VER-S1) stamp the release this database now is: the contract version, its migration head,
 //                         count and digest and the pinned components, from contract.version.json, through
 //                         util.stamp_database_release. Services read it with api.database_release() before they start.
@@ -38,16 +40,16 @@
 //
 // Usage (from this repository root):
 //   node scripts/install-ai-engineer.mjs --workdir <disposable supabase workdir> \
-//     --component-installation-id <uuid> --mc-installation-id <uuid> [--receipt <file>] [--state-dir <dir>] \
+//     --component-installation-id <uuid> [--mc-installation-id <uuid>] [--receipt <file>] [--state-dir <dir>] \
 //     [--seal-key-id <id> --seal-key-file <executor PKCS#8 PEM> [--seal-issuer <name>] [--retire-seal-key-ids <a,b>] | --no-seal-key] \
-//     [--ks-root <dir>] [--ks-component-root <dir>] [--mc-root <dir>] [--mc-lock <release.lock.json>] [--mc-release-root <dir>] \
+//     [--ks-root <dir>] [--ks-component-root <dir>] [--mc-root <dir>] \
 //     [--skip-mission-control] [--release <version>] \
 //     [--interrupt-after <step>]
 //   --release <version> installs a named earlier release from releases/<version>.json (its chain only, digest checked);
 //   local disposable targets only. It is how an upgrade is proven: install the previous release, then the current one.
 //   node scripts/install-ai-engineer.mjs --remote-reinstall --target <target.toml> --confirm-target <ref>:<installation_id> \
 //     --component-installation-id <uuid> [--identity-evidence <json>] [--mc-installation-id <same as target>] \
-//     [--state-dir <dir>] [--receipt <file>] [--ks-root <dir>] [--mc-root <dir>] [--mc-lock <file>] [--mc-release-root <dir>] \
+//     [--state-dir <dir>] [--receipt <file>] [--ks-root <dir>] [--mc-root <dir>] \
 //     [--skip-mission-control] \
 //     [--interrupt-after <step>]
 //   node scripts/install-ai-engineer.mjs wipe [--dry-run] --target <target.toml> --confirm-target <ref>:<installation_id> \
@@ -80,18 +82,13 @@ export const PINS = Object.freeze({
     application: "ai-engineer",
     binding: "aiengineer-postgres",
   },
-  // Sprint OC target lock (mission-db lock against releases/1.9.0/component, generated at its committed location under
-  // sprint-oc/release/locks-190; the 1.8.0 locks stay for the installed W1 state). 1.9.0 adds 0066 and 0067 to the
-  // installed 1.8.0, so an installed target upgrades in place by applying exactly those two. The
-  // installer also passes the release root explicitly (same directory as the lock's release_root; a test pins that);
-  // mission-db verifies every digest in the lock against it.
+  // Mission Control's component (FV-D265, 2026-12-09): schema 2.0.0 of Mission Control's packages/mission-control-db-contract,
+  // installed or upgraded in place by `mc-db-contract install <version> --url-env <NAME>` from Mission Control's .venv. The
+  // version's schema.sql digest is pinned; change the three lines together for a new Mission Control cut.
   missionControl: {
-    version: "1.9.0",
-    lockPath: "docs/specs/provider-consolidation-2026-10/sprint-oc/release/locks-190/ai-engineer/release.lock.json",
-    lockFileSha256: "b3ecf3f8e68c4e015731e62ad5398ab8ef195ba51e6929595b6b5f2989222885",
-    releaseRoot: "packages/mission-control-db-contract/releases/1.9.0/component",
-    readerVersion: "mission-control-runtime/1",
-    writerVersion: "mission-control-runtime/1",
+    version: "2.0.0",
+    schemaPath: "packages/mission-control-db-contract/versions/2.0.0/schema.sql",
+    schemaSha256: "19fd1a4cd647d847e94d307f20986c6d8cee6233d42e2a47d141e81bc268c9c9",
   },
 });
 // Mission Control's runtime roles are created by its component, after this repository's migrations on a fresh install,
@@ -115,10 +112,7 @@ export async function grantReleaseReaders(client) {
 export function releaseComponents() {
   return {
     knowledge_verification: { version: PINS.component.version, digest: PINS.component.digest },
-    mission_control: {
-      version: PINS.missionControl.version, lock_sha256: `sha256:${PINS.missionControl.lockFileSha256}`,
-      reader_version: PINS.missionControl.readerVersion, writer_version: PINS.missionControl.writerVersion,
-    },
+    mission_control: { version: PINS.missionControl.version, schema_sha256: `sha256:${PINS.missionControl.schemaSha256}` },
   };
 }
 // Capability-role grants declared by 20261024010000_knowledge_component_binding.sql (the owner); verified here only.
@@ -273,19 +267,12 @@ function preflight(context) {
   }
   const details = { component: { version: manifest.component_version, digest: manifest.component_digest, migrations: manifest.ordered_migrations.map((m) => m.key) } };
   if (!context.skipMissionControl) {
-    const lockBytes = readFileSync(context.mcLock);
-    const lockSha = sha256(lockBytes);
-    const lock = JSON.parse(lockBytes.toString("utf8"));
-    if (lockSha !== PINS.missionControl.lockFileSha256 || lock.component_version !== PINS.missionControl.version || lock.app !== "ai-engineer") {
-      throw new Refused("MISSION_CONTROL_LOCK_PIN_MISMATCH", `${lock.app}@${lock.component_version} sha256:${lockSha}`);
+    const schemaSha = sha256(readFileSync(context.mcSchema));
+    if (schemaSha !== PINS.missionControl.schemaSha256) {
+      throw new Refused("MISSION_CONTROL_SCHEMA_PIN_MISMATCH", `${context.mcSchema} is sha256:${schemaSha}`);
     }
-    if (!existsSync(context.missionDb)) throw new Refused("TOOL_MISSING", "MC .venv mission-db");
-    let release;
-    try { release = JSON.parse(readFileSync(join(context.mcReleaseRoot, "manifest.json"), "utf8")); } catch { release = null; }
-    if (release?.component_version !== PINS.missionControl.version) {
-      throw new Refused("MISSION_CONTROL_RELEASE_MISSING", `${context.mcReleaseRoot} is not the ${PINS.missionControl.version} release`);
-    }
-    details.missionControl = { version: lock.component_version, lockFileSha256: `sha256:${lockSha}`, sourceRevision: lock.source_revision };
+    if (!existsSync(context.mcContractTool)) throw new Refused("TOOL_MISSING", "MC .venv mc-db-contract (run ./dev setup in Mission Control)");
+    details.missionControl = { version: PINS.missionControl.version, schemaSha256: `sha256:${schemaSha}` };
   }
   return { status: "checked", details };
 }
@@ -494,60 +481,16 @@ export async function databaseRelease(context) {
   });
 }
 
-function writeMcTarget(context) {
-  const t = context.target;
-  const toml = `# Written by install-ai-engineer.mjs for a DISPOSABLE local Supabase workdir; never a live target.
-format_version = 1
-
-[target]
-app = "ai-engineer"
-application_id = "ai-engineer"
-project_label = "${t.project}"
-project_ref = "${t.project}"
-installation_id = "${context.mcInstallationId}"
-environment = "disposable"
-database_host = "${t.host}"
-database_port = ${Number(t.port)}
-database_name = "${t.database}"
-database_user = "${t.user}"
-database_url_env = "AIENG_DB_LOCAL_DSN"
-
-[approval]
-approved_by = "install-ai-engineer.mjs disposable proof target (container ${t.containerName})"
-identity_evidence = "docker labels com.supabase.cli.project=${t.project} and com.supabase.cli.workdir match the workdir"
-`;
-  const path = join(context.stateDir, "mc-target.toml");
-  writeFileSync(path, toml);
-  return path;
-}
-
-function missionDb(context, args) {
-  // A remote target names its own credential variable (database_url_env), already present in this environment.
-  const env = context.remote ? {} : { AIENG_DB_LOCAL_DSN: context.target.dsn };
-  const result = run(context.missionDb, args, { env, cwd: context.mcRoot, allowFailure: true });
-  let body;
-  try { body = lastJson(result.stdout); } catch { body = { raw: (result.stdout + result.stderr).slice(-600) }; }
-  return { code: result.status, body };
-}
-
 export function missionControl(context) {
-  const target = context.remote ? context.remote.target.path : writeMcTarget(context);
-  const versions = ["--reader-version", PINS.missionControl.readerVersion, "--writer-version", PINS.missionControl.writerVersion];
-  const selection = ["--target", target, "--lock", context.mcLock, "--release-root", context.mcReleaseRoot];
-  const planPath = join(context.stateDir, "mc-plan.json");
-  const plan = missionDb(context, ["plan", ...selection, ...versions, "--out", planPath]);
-  if (plan.code !== 0) throw new Refused("MISSION_CONTROL_PLAN_BLOCKED", JSON.stringify(plan.body).slice(0, 600));
-  const pending = plan.body.pending_migrations ?? plan.body.plan?.pending_migrations ?? [];
-  let apply = null;
-  if (pending.length) {
-    apply = missionDb(context, ["apply", ...selection, ...versions, "--confirm-target", `${context.target.project}:${context.mcInstallationId}`, "--expected-plan-digest", plan.body.plan_digest]);
-    if (apply.code !== 0) throw new Refused("MISSION_CONTROL_APPLY_BLOCKED", JSON.stringify(apply.body).slice(0, 600));
-  }
-  const verify = missionDb(context, ["verify", ...selection, ...versions]);
-  if (verify.code !== 0) throw new Refused("MISSION_CONTROL_VERIFY_BLOCKED", JSON.stringify(verify.body).slice(0, 600));
-  writeFileSync(join(context.stateDir, "mc-verify.json"), JSON.stringify(verify.body, null, 2));
-  if (apply) writeFileSync(join(context.stateDir, "mc-apply.json"), JSON.stringify(apply.body, null, 2));
-  return { status: pending.length ? "applied" : "current", details: { componentVersion: PINS.missionControl.version, planDigest: plan.body.plan_digest, applied: pending, verifyStatus: verify.body.status, installationId: context.mcInstallationId } };
+  // The admin URL goes to the child by an environment variable it names, never on its command line.
+  const env = { MC_INSTALL_ADMIN_URL: context.target.dsn };
+  const result = run(context.mcContractTool, ["install", PINS.missionControl.version, "--url-env", "MC_INSTALL_ADMIN_URL"],
+    { env, cwd: context.mcRoot, allowFailure: true });
+  let body;
+  try { body = lastJson(result.stdout); } catch { body = { raw: scrubOutput((result.stdout + result.stderr).slice(-600), [context.target.dsn]) }; }
+  if (result.status !== 0) throw new Refused("MISSION_CONTROL_INSTALL_BLOCKED", JSON.stringify(body).slice(0, 600));
+  if (body.version !== PINS.missionControl.version) throw new Refused("MISSION_CONTROL_VERSION_MISMATCH", JSON.stringify(body));
+  return { status: body.outcome === "unchanged" ? "current" : "applied", details: { componentVersion: body.version, heldBefore: body.held_before, outcome: body.outcome } };
 }
 
 // ---------------------------------------------------------------------------------------------------------- main
@@ -696,7 +639,7 @@ export async function main(argv = process.argv.slice(2)) {
     const workdirArg = option(argv, "workdir");
     if (!workdirArg) throw new Refused("WORKDIR_REQUIRED", "--workdir <disposable supabase workdir> (or --remote-reinstall --target)");
     workdir = realpathSync(resolve(workdirArg));
-    if (!skipMissionControl && !UUID.test(mcInstallationId ?? "")) throw new Refused("INSTALLATION_ID_REQUIRED", "--mc-installation-id <uuid>");
+    if (mcInstallationId && !UUID.test(mcInstallationId)) throw new Refused("INSTALLATION_ID_REQUIRED", "--mc-installation-id <uuid>");
     stateDir = resolve(option(argv, "state-dir") ?? join(workdir, ".install-state"));
     identityTarget = assertDisposableWorkdir(workdir);
   }
@@ -712,9 +655,8 @@ export async function main(argv = process.argv.slice(2)) {
       workdir, ksRoot, mcRoot, stateDir, componentInstallationId, mcInstallationId, skipMissionControl, remote,
       // --ks-component-root: the KS CLI's --component-root (default: the component inside --ks-root); the pin still applies.
       ksComponentArgs: option(argv, "ks-component-root") ? ["--component-root", resolve(option(argv, "ks-component-root"))] : [],
-      mcLock: resolve(option(argv, "mc-lock") ?? join(mcRoot, PINS.missionControl.lockPath)),
-      mcReleaseRoot: resolve(option(argv, "mc-release-root") ?? join(mcRoot, PINS.missionControl.releaseRoot)),
-      missionDb: missionDbPath(mcRoot),
+      mcSchema: join(mcRoot, PINS.missionControl.schemaPath),
+      mcContractTool: join(mcRoot, ".venv", process.platform === "win32" ? "Scripts/mc-db-contract.exe" : "bin/mc-db-contract"),
       target: { ...endpoint, project, containerName },
       sealKey: sealKeyInputs,
       release,

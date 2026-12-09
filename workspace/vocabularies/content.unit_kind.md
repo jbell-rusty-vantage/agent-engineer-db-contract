@@ -6,7 +6,7 @@ name: unit_kind
 rows: 47
 rows_sha256: "sha256:57e528f50a00dbbd83f61aa80d0a27d095daed7ae188aad354c103bde2196fc8"
 codes: [advisory, api_symbol, bundle_file, change_item, code_block, code_example, docs_section, document_root, endpoint, eval_row, figure, hook_entry, leaderboard_row, link, list, list_item, mcp_prompt, mcp_resource, mcp_tool, media_segment, metadata_field, metric_definition, model_card_section, module_block, paper_section, paragraph, parameter, plan_section, post_paragraph, price_row, probe_observation, quote, readme_section, reference, registry_listing, release_entry, schema_component, section, slide, spec_field, table, table_row, talk_header, talk_resource, talk_writeup, thread_post, transcript_segment]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # content.unit_kind
 

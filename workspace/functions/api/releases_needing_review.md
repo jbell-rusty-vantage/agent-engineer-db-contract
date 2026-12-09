@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [authoring.release, authoring.release_item, authoring.revision_binding, evidence.claim, verification.probe_verdict], writes: [] }
 tokens: [api, releases_needing_review, api.releases_needing_review]
 defined_in: ["20261113160000_build08_loop5_followups.sql", "20261113160000_build08_loop5_ranking_rules_revalidation_triage.sql", "20261116120000_build08_api_default_closed.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # api.releases_needing_review
 

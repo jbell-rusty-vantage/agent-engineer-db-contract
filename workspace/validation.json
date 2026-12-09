@@ -9,11 +9,11 @@
   },
   "files": 976,
   "largest": {
-    "bytes": 5460383,
+    "bytes": 5460527,
     "path": "schema-ir.json"
   },
   "ok": true,
-  "total_bytes": 9379523,
+  "total_bytes": 9379811,
   "warning_count": 0,
   "warnings": []
 }

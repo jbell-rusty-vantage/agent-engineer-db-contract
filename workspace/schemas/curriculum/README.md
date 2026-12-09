@@ -6,7 +6,7 @@ lens: machinery
 domains: [curriculum]
 relations: 8
 functions: 0
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # curriculum
 
@@ -16,11 +16,11 @@ Learning paths, modules, lessons, challenges, knowledge mappings. Lens `machiner
 | --- | --- | --- | --- | --- |
 | [`outcome`](../../relations/curriculum/outcome.md) | table | unknown | — | → `authoring.work_revision` |
 | [`outcome_alignment`](../../relations/curriculum/outcome_alignment.md) | table | unknown | — | → `authoring.work_revision`, → `curriculum.outcome` |
-| [`part`](../../relations/curriculum/part.md) | table | small | — | → `authoring.work_revision` |
+| [`part`](../../relations/curriculum/part.md) | table | unknown | — | → `authoring.work_revision` |
 | [`prerequisite`](../../relations/curriculum/prerequisite.md) | table | unknown | — | → `authoring.work_revision` |
 | [`release_transition`](../../relations/curriculum/release_transition.md) | table | unknown | — | → `authoring.release`, → `authoring.event` |
 | [`requirement`](../../relations/curriculum/requirement.md) | table | unknown | — | → `curriculum.part`, → `authoring.work_revision`, → `curriculum.outcome` |
-| [`requirement_option`](../../relations/curriculum/requirement_option.md) | table | small | — | → `auth.users`, → `authoring.work_revision`, → `curriculum.requirement` |
+| [`requirement_option`](../../relations/curriculum/requirement_option.md) | table | unknown | — | → `auth.users`, → `authoring.work_revision`, → `curriculum.requirement` |
 | [`requirement_transition`](../../relations/curriculum/requirement_transition.md) | table | unknown | — | → `curriculum.requirement`, → `curriculum.release_transition` |
 
 Functions: none.

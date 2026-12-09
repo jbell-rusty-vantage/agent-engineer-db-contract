@@ -1,14 +1,14 @@
 ---
 id: start
 kind: entry
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 migration_head: "20261120120000"
-contract_version: "0.12.0"
+contract_version: "0.13.0"
 scope: null
 ---
 # Start here
 
-AI Engineer database at head `20261120120000` (contract 0.12.0); generated from the catalog, `> curated` blocks are guidance.
+AI Engineer database at head `20261120120000` (contract 0.13.0); generated from the catalog, `> curated` blocks are guidance.
 
 ## Router: question shape → level → page
 

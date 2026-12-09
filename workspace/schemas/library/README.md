@@ -6,7 +6,7 @@ lens: ours
 domains: [library]
 relations: 6
 functions: 0
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # library
 
@@ -16,8 +16,8 @@ Lens `ours`. Domains: [`library`](../../domains/library.md).
 | --- | --- | --- | --- | --- |
 | [`connected_item`](../../relations/library/connected_item.md) | table | unknown | — | → `library.connection`, → `authoring.work`, → `authoring.work_revision` |
 | [`connection`](../../relations/library/connection.md) | table | unknown | — | → `auth.users`, → `authoring.workspace` |
-| [`passage`](../../relations/library/passage.md) | table | small | Indexed text unit of a workspace's own material (a revision, an uploaded artifact or a co… | → `orchestration.artifact`, → `conversation.message`, → `authoring.work_revision` |
-| [`preparation`](../../relations/library/preparation.md) | table | small | — | → `orchestration.artifact`, → `authoring.work_revision` |
+| [`passage`](../../relations/library/passage.md) | table | unknown | Indexed text unit of a workspace's own material (a revision, an uploaded artifact or a co… | → `orchestration.artifact`, → `conversation.message`, → `authoring.work_revision` |
+| [`preparation`](../../relations/library/preparation.md) | table | unknown | — | → `orchestration.artifact`, → `authoring.work_revision` |
 | [`removal`](../../relations/library/removal.md) | table | unknown | — | → `auth.users`, → `authoring.workspace`, → `authoring.event` |
 | [`resource_control`](../../relations/library/resource_control.md) | table | unknown | — | → `auth.users`, → `authoring.work` |
 

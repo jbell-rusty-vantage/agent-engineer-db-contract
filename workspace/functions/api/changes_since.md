@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [catalog.entity, catalog.entity_merge, catalog.entity_split, catalog.entity_split_part, catalog.identity_move, catalog.relationship, content.document, content.document_node, content.document_version, content.unit_change, temporal.event, temporal.event_occurrence, temporal.knowledge_batch, temporal.segment, temporal.stream], writes: [] }
 tokens: [api, changes_since, api.changes_since]
 defined_in: ["20261108120000_build08_r2_knowledge_continuum.sql", "20261109130000_build08_loop2_numbers_compute_apis.sql", "20261119120000_build09_rv01_change_reasons_identity_proposals.sql", part4_views_seeds.sql]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # api.changes_since
 

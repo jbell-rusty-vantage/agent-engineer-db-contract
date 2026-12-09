@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [catalog.entity, catalog.relationship, evidence.segment_support, temporal.knowledge_batch, temporal.segment, temporal.stream], writes: [] }
 tokens: [api, cheapest_compute, api.cheapest_compute]
 defined_in: ["20261109130000_build08_loop2_numbers_compute_apis.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # api.cheapest_compute
 

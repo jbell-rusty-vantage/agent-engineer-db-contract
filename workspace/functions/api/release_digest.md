@@ -13,7 +13,7 @@ raises: []
 touches: { reads: [content.digest_item, content.document_digest, content.document_node, content.document_version, content.unit_entity_role], writes: [] }
 tokens: [api, release_digest, api.release_digest]
 defined_in: ["20261110140000_build08_loop3_libraries_talks_capabilities.sql"]
-workspace_fingerprint: "sha256:db20bac4d9e82d9b94cd2f3b580d4c145bcc3820969fdd572c6e7868ecca53fd"
+workspace_fingerprint: "sha256:05776aaa7d10c43050c5c5f68ceed462f4c0fe5966032e10f775cb877d4f5bed"
 ---
 # api.release_digest
 
