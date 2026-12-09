@@ -57,7 +57,7 @@ session_pooler = { host = "aws-1-us-east-1.pooler.supabase.com", port = 5432, us
 direct = { host = "db.wkythqbofmckbuoothhn.supabase.co", port = 5432, verified = false }
 
 [plane.aieng-db.roles]
-reader = { secrets = "aieng-db.env", name = "AIENG_DB_READER_DSN", missing = "J4 (DATA-ACCESS §6): create one read-only login per Supabase project and put its DSN in .secrets/aieng-db.env as AIENG_DB_READER_DSN" }
+reader = { secrets = "aieng-db.env", name = "AIENG_DB_READER_DSN", missing = "login aieng_reader exists on the project (created 2026-12-09); put its DSN in .secrets/aieng-db.env as AIENG_DB_READER_DSN" }
 admin = { secrets = "aieng-db.env", name = "AIENG_DB_ADMIN_DSN" }
 
 [plane.aieng-storage]

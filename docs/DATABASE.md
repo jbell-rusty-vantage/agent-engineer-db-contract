@@ -33,8 +33,8 @@ Mission Control's `./dev up` stacks (`mission-control-local-*`, `mc-disposable-*
 
 | Want | Do |
 | --- | --- |
-| Which schema version is every copy at, against the accepted release | `./dev release status --yes-remote` (this repository) |
-| One plane's server, login and heads | `./dev db status --plane <plane>` (add `--yes-remote` for `aieng-db`) |
+| Which schema version is every copy at, against the accepted release | `./dev release status` (this repository) |
+| One plane's server, login and heads | `./dev db status --plane <plane>` |
 | Tables, columns, a query | `./dev db schema --plane <plane> --schema <s>`; `./dev db query --plane <plane> --sql "..."` (read-only; DDL refused) |
 | The remote from an agent session | the claude.ai Supabase connector, project `wkythqbofmckbuoothhn` (`execute_sql`, `list_tables`, `list_migrations`) |
 | A local lab without Python | `docker exec <container> psql -U postgres -Atc "<sql>"` |
@@ -49,7 +49,7 @@ select max(version), count(*) from supabase_migrations.schema_migrations;
 
 `./dev release status` verdicts: `at-accepted`, `behind` (accepted migrations missing), `ahead` (migrations not in any release), `diverged` (both), `drift` (same migrations, a component version differs), `empty`. Lab drafts already folded into released migrations (`supabase/drafts/`) are reported as a note, not as new schema.
 
-Remote reads currently go through the admin login inside a read-only transaction: the read-only login `AIENG_DB_READER_DSN` (owner to-do J4) has not been created. That is a warning, not a blocker.
+Remote reads use the read-only login `aieng_reader` (`AIENG_DB_READER_DSN` in `.secrets/aieng-db.env`, created by the owner on 2026-12-09; `default_transaction_read_only` on), so `--yes-remote` is no longer needed to read.
 
 ## State on 2026-12-09 (`./dev release status --yes-remote`)
 
