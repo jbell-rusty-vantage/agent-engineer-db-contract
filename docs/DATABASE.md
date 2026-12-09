@@ -51,6 +51,26 @@ select max(version), count(*) from supabase_migrations.schema_migrations;
 
 Remote reads use the read-only login `aieng_reader` (`AIENG_DB_READER_DSN` in `.secrets/aieng-db.env`, created by the owner on 2026-12-09; `default_transaction_read_only` on), so `--yes-remote` is no longer needed to read.
 
+## Changing the database: accepted change to remote
+
+Owner rules of 2026-12-09, with the steps as practised in [schema-change.md](../features/schema-change.md) (the owner's schema session still decides its open points). A change is "accepted" when it is a release **locally**; the remote is a separate, later decision.
+
+1. **Edit only the owning source:** AI Engineer schemas in `supabase/migrations/` here; Mission Control in `mission-control-db-contract` (`mc-db-contract` cuts its component); Knowledge Services in `knowledge-db-contract` plus binding migrations here. Never change a lab or the remote by hand.
+2. **Recommend, then John approves** the exact change. No unapproved migration, version cut or grant change.
+3. **Draft and trial** in `supabase/drafts/` on a disposable local lab (`scripts/apply-disposable-migration.mjs`), run the affected suites, then **promote**: the migration in `supabase/migrations/` and regenerated `src/database.generated.ts` in one commit.
+4. **Cut one contract release** (`node scripts/check-contract-version.mjs --write`; it pins the component versions; rebuild the workspace, add the README row). Accepted = this local release.
+5. **Prove it:** `install-ai-engineer.mjs` on an empty `disposable-*` database, run twice (the repeat must report `changed: false`), every SQL suite, `./dev check`; CI repeats this on push to `main`.
+6. **Consumers re-pin** the release (`npm run pack:contract`; Knowledge Services vendors the tarball). Services check `api.database_release()` at startup and refuse a release they were not built for.
+7. **Remote only on John's explicit go**, through `install-ai-engineer.mjs --remote-reinstall --target <MC target.toml> --confirm-target <ref>:<installation_id>` and the wipe gates (`wipe --dry-run`, then `wipe --from-dry-run`). Admin login, never the reader. Buckets and storage objects are never touched. Done when `./dev release status` shows `aieng-db` at `at-accepted` and one consumer write reads back; then update Mission Control's `deployments/ai-engineer/release.lock.json`.
+
+Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, not a fault.
+
+### Reading, in short
+
+1. `./dev release status` (here) for every copy against the accepted release; `./dev db status|schema|query --plane <plane>` for one copy. The remote is read as `aieng_reader`, which is read-only; use no admin login to read.
+2. From an agent session without the repo tools: the claude.ai Supabase connector (project `wkythqbofmckbuoothhn`) or `docker exec <container> psql` for a lab.
+3. A claim about what is deployed needs a read of that copy now (`util.database_release`, `supabase_migrations.schema_migrations`), not a doc. `AIENG_DB_READER_DSN` is a secret: never print or commit it. The reader holds `pg_read_all_data`, so it can also read `vault` and `auth` unless the owner revokes that.
+
 ## State on 2026-12-09 (`./dev release status --yes-remote`)
 
 | Plane | Verdict | Detail |

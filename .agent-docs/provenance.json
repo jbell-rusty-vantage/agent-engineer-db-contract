@@ -25,9 +25,9 @@
   },
   "sourceState": "Filesystem snapshot; may include uncommitted changes. No deployment or commit claim.",
   "inputs": {
-    ".agent-docs/config.json": "015ea99506ab561442982bffb32ef3141372042c339aa1ed6079461bfeb50205",
+    ".agent-docs/config.json": "ad970cbadf7b71d86f744d2d465aaf8f76886e1ac36c0f14c9b95055586387ad",
     "README.md": "5b9cb5656a2dfb0d1d32287ca735e0b476833afe921f39ec2ecfc9389b6db861",
-    "docs/DATABASE.md": "f8a3cf8ffbfe0a82ded5f9db732c79160afb5b033c8858cf7fe8ff4690410c74",
+    "docs/DATABASE.md": "5b363abe676c8b7a0d64dc21dce1d707bc7e86c4cbcaf1fe81f0ab1cd7898841",
     "docs/SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md": "46c0ed1517139c8d7ce1abacea0efc2322f840428a528e95408832fc62aac0b8",
     "docs/knowledge-model/MIGRATION-RESULT.md": "b236fb2423c0faf887749b03835cde6ade5b152bf851eb8527a664d6246e12e6",
     "docs/knowledge-model/SCHEMA-SUMMARY.md": "e94b40020ff3d1d3acb50406b2b18df620cb5f564854aff35816433a0526a703",
