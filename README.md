@@ -1,6 +1,6 @@
 # AI Engineer database contract
 
-This repository is the canonical contract for the shared AI Engineer Supabase database. It owns:
+This repository is the canonical contract for the shared AI Engineer Supabase database, which also holds Mission Control's and Knowledge Services' schemas. **Start at [docs/DATABASE.md](docs/DATABASE.md)**: every copy of the database, how to read it, and `./dev release status` (which schema each copy carries against the accepted release). It owns:
 
 - ordered Supabase migrations;
 - local Supabase configuration;
@@ -30,7 +30,7 @@ Repository: public [`jbell-rusty-vantage/agent-engineer-db-contract`](https://gi
 | 0.5.0 | `20261025010200` (186 migrations) | yes (`25f82ed`, `306efd7`) | Sprint OC W0 (2026-10-28) on the owner-declared **disposable** remote `wkythqbofmckbuoothhn` (`supabase-blue-ocean`), after the WI-24 wipe (Mission Control `docs/specs/provider-consolidation-2026-10/sprint-oc/release/RELEASE-BUNDLE.md`, sections 1 and 4) |
 | 0.4.0 / 0.3.0 | `20260913020000` / `20260912011200` | yes | historical: deployed to the same project `wkythqbofmckbuoothhn` in 2026-09; the W0 wipe dropped those schemas and their data |
 
-The remote project `wkythqbofmckbuoothhn` is a disposable target (workspace `docs/navigation/DATA-PLANES-AND-CREDENTIALS.md`,
+The remote project `wkythqbofmckbuoothhn` is a disposable target ([docs/DATABASE.md](docs/DATABASE.md),
 plane **aieng-db**); it is no longer the populated shared database the 0.3.0/0.4.0 notes below describe. Deployment
 claims still require current evidence: read the target's `supabase_migrations.schema_migrations` before asserting a head.
 

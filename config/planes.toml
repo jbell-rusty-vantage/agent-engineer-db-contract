@@ -42,14 +42,14 @@ order_by = "applied_at"
 kind = "postgres"
 domain = "aieng"
 location = "remote"
-posture = "disposable"  # Sprint OC disposable target; has no product schema yet (DATA-ACCESS §2.1)
+posture = "disposable"  # owner 2026-12-09: tables disposable, buckets protected (plane aieng-storage); docs/DATABASE.md
 project_label = "supabase-blue-ocean"
 project_ref = "wkythqbofmckbuoothhn"
 url = "https://wkythqbofmckbuoothhn.supabase.co"
 database = "postgres"
 mcp = "supabase-aieng"
 service_reaches_with = "AIENG_DB_URL + AIENG_DB_PUBLISHABLE_KEY + AIENG_DB_SECRET_KEY, only with AIENG_DB_REMOTE_CONFIRM (docs/ENVIRONMENT.md)"
-sources = ["platform/agentic-mission-control/config/planes.toml", "docs/navigation/DATA-PLANES-AND-CREDENTIALS.md"]
+sources = ["platform/agentic-mission-control/config/planes.toml", "aiengineer/agent-engineer-db-contract/docs/DATABASE.md"]
 repo_names = { ai-engineer-service = "AIENG_DB_" }
 
 [plane.aieng-db.endpoints]
@@ -82,7 +82,7 @@ domain = "aieng"
 location = "remote"
 posture = "retired"  # retired 2026-11-07: never read, write or wipe; every access command refuses it
 aura_instance_id = "4773dc72"
-sources = ["docs/navigation/DATA-PLANES-AND-CREDENTIALS.md"]
+sources = ["aiengineer/agent-engineer-db-contract/docs/DATABASE.md"]
 
 # ------------------------------------------------------------------------------- local planes
 

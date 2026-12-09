@@ -11,6 +11,9 @@ variables that hold its credentials; this module never stores or prints a creden
   db status --plane P               reachability, server, login, read-only state, migration heads
   db schema --plane P [--schema S] [--table T]   schemas, tables, columns and grants
   db query  --plane P (--sql Q | --file F) [--limit N] [--write --confirm REF] [--yes-remote]
+  release status [--plane P ...] [--yes-remote]   every postgres plane vs the accepted release
+                                    (contract.version.json + supabase/migrations/): verdict
+                                    at-accepted | behind | ahead | diverged | drift | empty
 
 Rules, enforced before any connection is opened:
 
@@ -1003,12 +1006,198 @@ def planes_check(reg: Registry) -> int:
     return EXIT_FAILED if problems else EXIT_OK
 
 
+# ---------------------------------------------------------------------------- release status
+
+RELEASE_SQL = (
+    "SELECT contract_version, migration_head, migrations, components::text, stamped_at::text "
+    "FROM util.database_release ORDER BY release_seq DESC LIMIT 1"
+)
+COMPONENT_SQL = "SELECT component_version FROM {table} ORDER BY applied_at DESC LIMIT 1"
+COMPONENT_TABLES = {
+    "mission_control": "mission_control.component_release",
+    "knowledge_verification": "knowledge_verification.component_release",
+}
+
+
+def accepted_release(reg: Registry) -> dict[str, Any]:
+    """The accepted release: contract.version.json plus the migration versions on disk."""
+    root = reg.repo_root
+    version = json.loads((root / "contract.version.json").read_text(encoding="utf-8"))
+    files = sorted((root / "supabase" / "migrations").glob("*.sql"))
+    version["migration_versions"] = sorted({f.name.split("_", 1)[0] for f in files})
+    drafts = sorted((root / "supabase" / "drafts").glob("*.sql"))
+    version["draft_versions"] = sorted({f.name.split("_", 1)[0] for f in drafts})
+    return version
+
+
+def _release_of(session: Session) -> dict[str, Any]:
+    from psycopg import Error
+
+    out: dict[str, Any] = {}
+    _, found, _, _ = session.rows("SELECT to_regclass('util.database_release')::text")
+    if found and found[0][0]:
+        cols, rows, _, _ = session.rows(RELEASE_SQL)
+        if rows:
+            stamp = dict(zip(cols, rows[0], strict=True))
+            stamp["components"] = json.loads(stamp["components"] or "{}")
+            out["stamp"] = stamp
+    if "stamp" not in out:
+        out["stamp"] = None
+    _, found, _, _ = session.rows("SELECT to_regclass('supabase_migrations.schema_migrations')::text")
+    out["migration_versions"] = (
+        [r[0] for r in session.rows("SELECT version FROM supabase_migrations.schema_migrations")[1]]
+        if found and found[0][0]
+        else []
+    )
+    components: dict[str, Any] = {}
+    for name, table in COMPONENT_TABLES.items():
+        _, found, _, _ = session.rows("SELECT to_regclass(%s)::text", (table,))
+        if not found or not found[0][0]:
+            components[name] = None
+            continue
+        try:
+            _, rows, _, _ = session.rows(COMPONENT_SQL.format(table=table))
+            components[name] = rows[0][0] if rows else None
+        except Error as error:
+            components[name] = f"error:{type(error).__name__}"
+    out["components"] = components
+    return out
+
+
+def compare_release(accepted: dict[str, Any], seen: dict[str, Any]) -> dict[str, Any]:
+    """One verdict per plane against the accepted release; ``detail`` says what differs."""
+    want = set(accepted["migration_versions"])
+    have = set(seen["migration_versions"])
+    extra, missing = sorted(have - want), sorted(want - have)
+    # Lab drafts already folded into released migrations (supabase/drafts/) are not new schema.
+    folded = sorted(set(extra) & set(accepted.get("draft_versions", [])))
+    extra = sorted(set(extra) - set(folded))
+    stamp = seen["stamp"] or {}
+    detail: list[str] = []
+    if not stamp:
+        detail.append("no release stamp (util.database_release absent or empty)")
+    elif stamp.get("contract_version") != accepted["version"]:
+        detail.append(f"stamped {stamp.get('contract_version')}, accepted is {accepted['version']}")
+    if missing:
+        detail.append(f"{len(missing)} accepted migrations not applied (first {missing[0]})")
+    if extra:
+        detail.append(f"{len(extra)} migrations not in the accepted release (draft or old lineage)")
+    for name, pin in (accepted.get("components") or {}).items():
+        got = seen["components"].get(name)
+        if got is not None and got != pin.get("version"):
+            detail.append(f"{name} component {got}, release pins {pin.get('version')}")
+    if folded:
+        note = f"{len(folded)} lab drafts already folded into released migrations (supabase/drafts/)"
+    if not detail:
+        verdict = "at-accepted"
+    elif not have:
+        verdict = "empty"
+    elif missing and not extra:
+        verdict = "behind"
+    elif extra and not missing:
+        verdict = "ahead"
+    else:
+        verdict = "diverged" if (missing or extra) else "drift"
+    return {
+        "verdict": verdict,
+        "detail": detail,
+        "stamp": stamp.get("contract_version"),
+        "migrations": len(have),
+        "head": max(have) if have else None,
+        "note": note if folded else None,
+        "extra_migrations": extra[:50],
+        "missing_migrations": missing[:50],
+        "components": seen["components"],
+    }
+
+
+def _running_supabase_dbs() -> list[str]:
+    if not shutil.which("docker"):
+        return []
+    done = subprocess.run(
+        ["docker", "ps", "--format", "{{.Names}}"], capture_output=True, text=True, check=False
+    )
+    return sorted(n for n in done.stdout.split() if n.startswith("supabase_db_"))
+
+
+def release_status(reg: Registry, args: argparse.Namespace) -> int:
+    accepted = accepted_release(reg)
+    planes_out: list[dict[str, Any]] = []
+    registered: set[str] = set()
+    for name, plane in sorted(reg.planes.items()):
+        if plane.get("kind") != "postgres" or plane.get("posture") == "retired":
+            continue
+        if args.plane and name not in args.plane:
+            continue
+        if plane.get("container"):
+            registered.add(plane["container"])
+        entry: dict[str, Any] = {
+            "plane": name,
+            "location": plane.get("location"),
+            "posture": plane.get("posture"),
+        }
+        remote = plane.get("location") == "remote"
+        if remote and not args.yes_remote and not _has_reader(reg, plane):
+            entry.update(verdict="not-read", detail=["remote: add --yes-remote (no reader login yet)"])
+            planes_out.append(entry)
+            continue
+        ns = argparse.Namespace(plane=name, role=None, yes_remote=args.yes_remote, database=None)
+        try:
+            session, notice = open_session(reg, ns)
+            with session:
+                seen = _release_of(session)
+            if remote:
+                audit(
+                    reg,
+                    plane,
+                    {
+                        "command": "release status",
+                        "plane": name,
+                        "role": session.cred.role,
+                        "mode": "read",
+                        "sql_sha256": hashlib.sha256(RELEASE_SQL.encode()).hexdigest(),
+                        "rows": 1,
+                        "outcome": "ok",
+                    },
+                )
+            entry["role"] = session.cred.role
+            if notice:
+                entry["notice"] = "read as admin in a read-only transaction (no reader login)"
+            entry.update(compare_release(accepted, seen))
+        except PlaneError as error:
+            entry.update(verdict="unreachable", detail=[f"{error.reason}: {error.message}"])
+        planes_out.append(entry)
+    unregistered = [c for c in _running_supabase_dbs() if c not in registered]
+    emit(
+        {
+            "accepted": {
+                "version": accepted["version"],
+                "migration_head": accepted["migration_head"],
+                "migrations": len(accepted["migration_versions"]),
+                "components": {k: v.get("version") for k, v in accepted["components"].items()},
+                "source": "contract.version.json + supabase/migrations/",
+            },
+            "planes": planes_out,
+            "unregistered_supabase_containers": unregistered,
+        }
+    )
+    return EXIT_OK
+
+
+def _has_reader(reg: Registry, plane: dict[str, Any]) -> bool:
+    reader = plane.get("roles", {}).get("reader")
+    if reader is None:
+        return False
+    path = source_path(reg, reader)
+    return path is None or all(read_env_file(path).get(n) for n in role_names(reader))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="./dev", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--registry", type=Path, default=None, help=argparse.SUPPRESS)
-    groups = parser.add_subparsers(dest="group", required=True, metavar="planes|db")
+    groups = parser.add_subparsers(dest="group", required=True, metavar="planes|db|release")
 
     planes = groups.add_parser("planes", help="the plane registry (standard library, no network)")
     pv = planes.add_subparsers(dest="verb", required=True, metavar="list|show|check")
@@ -1070,6 +1259,20 @@ def build_parser() -> argparse.ArgumentParser:
         "--write", action="store_true", help="run a write (refused on protected and retired planes)"
     )
     query.add_argument("--confirm", help="the plane's project ref or container, for --write")
+
+    release = groups.add_parser(
+        "release", help="every AI Engineer database against the accepted release"
+    )
+    rv = release.add_subparsers(dest="verb", required=True, metavar="status")
+    rstatus = rv.add_parser(
+        "status",
+        help="stamp, migrations and components of every plane vs contract.version.json",
+        description="Example: ./dev release status --yes-remote",
+    )
+    rstatus.add_argument("--plane", action="append", help="limit to these planes (repeatable)")
+    rstatus.add_argument(
+        "--yes-remote", action="store_true", help="read the remote as admin while no reader exists"
+    )
     return parser
 
 
@@ -1087,6 +1290,8 @@ def main(argv: list[str] | None = None) -> int:
             if args.verb == "show":
                 return planes_show(reg, args.plane)
             return planes_check(reg)
+        if args.group == "release":
+            return release_status(reg, args)
         if args.verb == "status":
             return db_status(reg, args)
         if args.verb == "schema":

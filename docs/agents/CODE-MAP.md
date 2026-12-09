@@ -40,6 +40,7 @@ Type-only Database export plus the api view/function row types (L1 catalog views
 
 **Architecture and detailed docs:**
 
+- [reference] [`docs/DATABASE.md`](../../docs/DATABASE.md) — Which copy of the AI Engineer database (remote, labs) is at which release; how to read each; who owns which schemas (AI Engineer, Mission Control, Knowledge Services)
 - [reference] [`README.md`](../../README.md) — Schema ownership, local workflow, reset guard, generation
 - [reference] [`docs/knowledge-model/SCHEMA-SUMMARY.md`](../../docs/knowledge-model/SCHEMA-SUMMARY.md) — Knowledge model and schema boundaries
 - [accepted] [`docs/SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md`](../../docs/SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md) — Schema workspace materialization, knowledge intents, and the three-way experiment
@@ -61,6 +62,7 @@ Shared Supabase configuration and ordered migration authority.
 
 **Architecture and detailed docs:**
 
+- [reference] [`docs/DATABASE.md`](../../docs/DATABASE.md) — Which copy of the AI Engineer database (remote, labs) is at which release; how to read each; who owns which schemas (AI Engineer, Mission Control, Knowledge Services)
 - [reference] [`README.md`](../../README.md) — Schema ownership, local workflow, reset guard, generation
 - [reference] [`docs/knowledge-model/SCHEMA-SUMMARY.md`](../../docs/knowledge-model/SCHEMA-SUMMARY.md) — Knowledge model and schema boundaries
 - [reference] [`docs/knowledge-model/MIGRATION-RESULT.md`](../../docs/knowledge-model/MIGRATION-RESULT.md) — Historical migration proof and limitations
@@ -83,6 +85,7 @@ Supabase/native type generation and drift checking.
 
 **Architecture and detailed docs:**
 
+- [reference] [`docs/DATABASE.md`](../../docs/DATABASE.md) — Which copy of the AI Engineer database (remote, labs) is at which release; how to read each; who owns which schemas (AI Engineer, Mission Control, Knowledge Services)
 - [reference] [`README.md`](../../README.md) — Schema ownership, local workflow, reset guard, generation
 - [reference] [`docs/knowledge-model/MIGRATION-RESULT.md`](../../docs/knowledge-model/MIGRATION-RESULT.md) — Historical migration proof and limitations
 
@@ -104,6 +107,7 @@ Allows reset only for explicitly disposable databases.
 
 **Architecture and detailed docs:**
 
+- [reference] [`docs/DATABASE.md`](../../docs/DATABASE.md) — Which copy of the AI Engineer database (remote, labs) is at which release; how to read each; who owns which schemas (AI Engineer, Mission Control, Knowledge Services)
 - [reference] [`README.md`](../../README.md) — Schema ownership, local workflow, reset guard, generation
 
 ## root-installer
@@ -147,6 +151,7 @@ Introspects pg_catalog into schema-ir.v1, merges curated enrichment, renders the
 
 **Architecture and detailed docs:**
 
+- [reference] [`docs/DATABASE.md`](../../docs/DATABASE.md) — Which copy of the AI Engineer database (remote, labs) is at which release; how to read each; who owns which schemas (AI Engineer, Mission Control, Knowledge Services)
 - [reference] [`README.md`](../../README.md) — Schema ownership, local workflow, reset guard, generation
 - [accepted] [`docs/SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md`](../../docs/SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md) — Schema workspace materialization, knowledge intents, and the three-way experiment
 - [reference] [`docs/schema-workspace/WORKSPACE_LAYOUT_AND_SAMPLES.md`](../../docs/schema-workspace/WORKSPACE_LAYOUT_AND_SAMPLES.md) — Workspace layout, budgets, and sample artifacts

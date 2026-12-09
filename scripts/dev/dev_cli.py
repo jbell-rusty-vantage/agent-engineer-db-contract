@@ -485,7 +485,7 @@ def planes(group: str, args: list[str]) -> int:
     planes.py, never here."""
 
     command = [sys.executable, "-X", "utf8", str(PLANES), group, *args]
-    if group == "db":
+    if group in {"db", "release"}:
         try:
             import psycopg  # noqa: F401
         except ImportError:
@@ -530,10 +530,11 @@ def main() -> int:
     sub.add_parser("slow", help="print (never run) the slow commands CI runs on a disposable stack")
     sub.add_parser("planes", help="the data-plane registry: list | show PLANE | check", add_help=False)
     sub.add_parser("db", help="read-only database sessions: status | schema | query --plane P", add_help=False)
+    sub.add_parser("release", help="every AI Engineer database vs the accepted release: status [--yes-remote]", add_help=False)
     argv = sys.argv[1:]
     if argv and argv[0] == "trace":
         return trace(argv[1:])
-    if argv and argv[0] in {"planes", "db"}:
+    if argv and argv[0] in {"planes", "db", "release"}:
         return planes(argv[0], argv[1:] or ["--help"])
     args = parser.parse_args(argv)
     if args.command is None:

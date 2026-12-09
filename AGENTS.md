@@ -32,6 +32,7 @@ Read `docs/agents/CODE-MAP.md` for source entrypoints, interfaces, dependencies,
 
 ### Task routes
 
+- Which copy of the AI Engineer database (remote, labs) is at which release; how to read each; who owns which schemas (AI Engineer, Mission Control, Knowledge Services): `docs/DATABASE.md`
 - Schema ownership, local workflow, reset guard, generation: `README.md`
 - Knowledge model and schema boundaries: `docs/knowledge-model/SCHEMA-SUMMARY.md`
 - [accepted] Schema workspace materialization, knowledge intents, and the three-way experiment: `docs/SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md`
@@ -50,7 +51,7 @@ Documentation: `node .agent-docs/cli.mjs check --repo .`; refresh with `node .ag
 
 [Docs index]|root:.
 |.:{README.md}
-|docs:{SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md}
+|docs:{DATABASE.md,SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md}
 |docs/knowledge-model:{SCHEMA-SUMMARY.md}
 |docs/schema-workspace:{INTENT_AND_EXECUTOR_CONTRACTS.md}
 <!-- END GENERATED: agent-docs -->

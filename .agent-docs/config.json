@@ -24,6 +24,17 @@
   ],
   "docs": [
     {
+      "path": "docs/DATABASE.md",
+      "task": "Which copy of the AI Engineer database (remote, labs) is at which release; how to read each; who owns which schemas (AI Engineer, Mission Control, Knowledge Services)",
+      "modules": [
+        "schema",
+        "type-contract",
+        "type-generation",
+        "reset-guard",
+        "schema-workspace-generator"
+      ]
+    },
+    {
       "path": "README.md",
       "task": "Schema ownership, local workflow, reset guard, generation",
       "modules": [
