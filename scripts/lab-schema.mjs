@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Lab schema: the current schema of a running disposable lab database, as pages a person can read and as TypeScript
-// types. It reads the lab only (introspection and `supabase gen types`), writes only into <lab workdir>/schema, and
+// types. It reads the lab only (introspection and `supabase gen types`), writes only into the selected schema output directory, and
 // never touches supabase/migrations, src/ or workspace/ of this repository.
 //
 //   node scripts/lab-schema.mjs [--workdir <lab workdir>] [--out <dir>] [--no-start] [--keep-running] [--no-types]
 //
 // --workdir       the lab's Supabase workdir (the folder that holds supabase/config.toml). Default: KNOWLEDGE_LAB_WORKDIR,
 //                 else the restored research-lab workdir when present, or the original lab workdir.
-// --out           output folder. Default: platform/ai-engineer-research-2026-11-02/schema-units/schema (the schema workspace),
+// --out           output folder. Default: belllabs-design/schema (the schema workspace),
 //                 or <workdir>/schema when --workdir is given.
 // --no-start      refuse when the lab database is not running, instead of starting it.
 // --keep-running  leave the database running when this command started it (default: stop it again, volumes kept).
@@ -34,7 +34,7 @@ const researchRoot = path.resolve(repositoryRoot, "..", "..", "platform", "ai-en
 const restoredWorkdir = path.join(researchRoot, "research-lab");
 const DEFAULT_WORKDIR = existsSync(path.join(restoredWorkdir, "supabase", "config.toml"))
   ? restoredWorkdir : path.join(researchRoot, "lab");
-const DEFAULT_OUT = path.resolve(repositoryRoot, "..", "..", "platform", "ai-engineer-research-2026-11-02", "schema-units", "schema");
+const DEFAULT_OUT = path.resolve(repositoryRoot, "..", "..", "belllabs-design", "schema");
 
 class Refused extends Error {}
 

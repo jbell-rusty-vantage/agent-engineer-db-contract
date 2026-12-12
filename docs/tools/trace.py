@@ -64,8 +64,8 @@ GOALS = (
 EXTERNAL = (
     (
         "review-workspace",
-        WORKSPACE_ROOT / "platform" / "ai-engineer-research-2026-11-02" / "schema-units",
-        ("*.md", "units/*/sessions/*/*.md", "provenance/records/**/*.md"),
+        WORKSPACE_ROOT / "belllabs-design",
+        ("*.md", "interviews/sessions/*/ANSWERS.md", "units/*/sessions/*/*.md", "provenance/records/**/*.md"),
     ),
     (
         "mission-control",
@@ -81,7 +81,7 @@ LINEAR_TEAM = "OVE"
 ISSUE = re.compile(r"^OVE-\d+$")
 SESSION = re.compile(r"^[A-Z][A-Z0-9]*-S\d+$")
 DECISION = re.compile(r"^(?:[A-Z][A-Z0-9]*-)?D-?\d+$")
-PROGRAM_FAMILY = re.compile(r"^(?:B\d+-[SD]\d+|D-\d+)$")  # the schema program's records
+PROGRAM_FAMILY = re.compile(r"^(?:(?:B\d+|FV)-[SD]\d+|D-\d+)$")  # the schema program's records
 ADR = re.compile(r"^ADR-\d{4}$")
 IDEA = re.compile(r"^ID-\d+$")
 SHA = re.compile(r"^[0-9a-f]{7,40}$")
@@ -191,7 +191,7 @@ class Graph:
     def home_absent(self, ident: str) -> str | None:
         """The external source that should hold ``ident`` when its checkout is absent, else None.
 
-        Schema-program ids (B08-S1, D-80) live in the review workspace; every other session,
+        Schema-program ids (B08-S1, FV-D265, D-80) live in the review workspace; every other session,
         decision or ADR id that is not defined here is expected in Mission Control."""
 
         kind = kind_of(ident)

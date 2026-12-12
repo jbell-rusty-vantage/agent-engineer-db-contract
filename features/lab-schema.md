@@ -1,6 +1,6 @@
 # Lab schema
 
-The current schema of the disposable lab, written beside the lab as pages a person can read and as TypeScript types.
+The current schema of the disposable lab, written in the design checkout as pages a person can read and as TypeScript types.
 One command reads the running lab database and rewrites the folder; nothing is typed by hand. Asked for by John on
 2026-11-18 (B08-S1, D-92): "a current human readable and typescript types output of the current schema in the
 disposable lab".
@@ -8,8 +8,8 @@ disposable lab".
 - Code: [`scripts/lab-schema.mjs`](../scripts/lab-schema.mjs). It reuses the schema workspace's introspection
   ([schema workspace](schema-workspace.md)) and the pinned Supabase CLI ([type generation](type-generation.md)).
 - Tests: [`scripts/lab-schema.test.mjs`](../scripts/lab-schema.test.mjs), in `npm test` (offline, no database).
-- Output: [`schema-units/schema`](../../../platform/ai-engineer-research-2026-11-02/schema-units/schema/README.md)
-  in the research folder, which is not a git repository.
+- Output: [`belllabs-design/schema`](../../../belllabs-design/schema/README.md)
+  in the private design checkout. Review the generated diff before committing.
 
 ## Drive it
 

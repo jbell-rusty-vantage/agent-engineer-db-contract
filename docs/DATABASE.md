@@ -84,6 +84,12 @@ Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, no
 
 Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the old projection; 2.0.1 (approved 2026-12-09) lets a query word match inside a word ("site" in "website"). Both install from empty and upgrade in place from every earlier version (`mc-db-contract prove-upgrade`). Knowledge Services' package is at 2.7.0 and not yet in a release (0.13.0 installs its 2.5.0 component from git history with `--ks-component-root`).
 
+## Release hold (2026-12-12)
+
+The accepted 0.13.1 record is local. A reader check found 0.12.0 on the remote with Mission Control 1.13.0. Four direct service consumers still bundle 0.12.0. The KS source component has advanced to 2.7.0 while 0.13.1 pins 2.5.0. Replay with pinned inputs. Qualify consumer packages against the chosen candidate before promotion.
+
+Step 7 is blocked. The installer still uses mission-db inspect and the referenced deployment lock is absent in the current Mission Control checkout. Restore equivalent identity checks, prove wrong-target refusal, resolve lock ownership and verify the recovery path before any remote operation. Keep the existing gates in place.
+
 ## Next steps (owner decisions of 2026-12-09)
 
 1. Done: Mission Control's post-refactor lineage is 2.0.0.
