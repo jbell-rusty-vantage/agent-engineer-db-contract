@@ -72,21 +72,21 @@ Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, no
 2. From an agent session without the repo tools: the claude.ai Supabase connector (project `wkythqbofmckbuoothhn`) or `docker exec <container> psql` for a lab.
 3. A claim about what is deployed needs a read of that copy now (`util.database_release`, `supabase_migrations.schema_migrations`), not a doc. `AIENG_DB_READER_DSN` is a secret: never print or commit it. The reader holds `pg_read_all_data`, so it can also read `vault` and `auth` unless the owner revokes that.
 
-## State on 2026-12-09, after the 0.13.1 cut (`./dev release status`)
+## State on 2026-12-12, after the 0.14.0 cut (`./dev release status`)
 
 | Plane | Verdict | Detail |
 | --- | --- | --- |
-| accepted | 0.13.1 | 207 migrations (the 0.12.0 chain), head `20261120120000`; pins Mission Control 2.0.1 (schema digest), Knowledge Services 2.5.0 |
-| `aieng-local` | at-accepted | stamped 0.13.1; Mission Control 2.0.1, Knowledge Services 2.5.0 |
+| accepted | 0.14.0 | 207 migrations (the 0.12.0 chain), head `20261120120000`; pins Mission Control 2.1.0 (schema digest), Knowledge Services 2.5.0 |
+| `aieng-local` | at-accepted | stamped 0.14.0; Mission Control 2.1.0, Knowledge Services 2.5.0 |
 | `aieng-db` | drift | stamped 0.12.0; Mission Control 1.13.0 (the pre-refactor lineage, 182 tables) |
-| `lab-aieng-research` | drift | stamped 0.12.0; 23 folded Build 08 drafts |
-| `lab-aieng-build04` | behind | unstamped; 16 accepted migrations missing |
+| `lab-aieng-research` | drift | stamped 0.12.0; 23 folded Build 08 drafts (read 2026-12-09; container not running on 2026-12-12) |
+| `lab-aieng-build04` | behind | unstamped; 16 accepted migrations missing (read 2026-12-09; container not running on 2026-12-12) |
 
-Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the old projection; 2.0.1 (approved 2026-12-09) lets a query word match inside a word ("site" in "website"). Both install from empty and upgrade in place from every earlier version (`mc-db-contract prove-upgrade`). Knowledge Services' package is at 2.7.0 and not yet in a release (0.13.0 installs its 2.5.0 component from git history with `--ks-component-root`).
+Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the old projection; 2.0.1 (approved 2026-12-09) lets a query word match inside a word ("site" in "website"). 2.1.0 (approved 2026-12-12, release 0.14.0) renames every operation `<domain>_<verb>` and passes operation names into the contract functions; the upgrade carries grants, pending staged acts and commands to the new names. All three install from empty and upgrade in place from every earlier version (`mc-db-contract prove-upgrade`). Knowledge Services' package is at 2.7.0 and not yet in a release (0.13.0 installs its 2.5.0 component from git history with `--ks-component-root`).
 
 ## Release hold (2026-12-12)
 
-The accepted 0.13.1 record is local. A reader check found 0.12.0 on the remote with Mission Control 1.13.0. Four direct service consumers still bundle 0.12.0. The KS source component has advanced to 2.7.0 while 0.13.1 pins 2.5.0. Replay with pinned inputs. Qualify consumer packages against the chosen candidate before promotion.
+The accepted record (0.14.0 since 2026-12-12) is local. A reader check found 0.12.0 on the remote with Mission Control 1.13.0. Four direct service consumers still bundle 0.12.0. The KS source component has advanced to 2.7.0 while 0.14.0 still pins 2.5.0. Replay with pinned inputs. Qualify consumer packages against the chosen candidate before promotion.
 
 Step 7 is blocked. The installer still uses mission-db inspect and the referenced deployment lock is absent in the current Mission Control checkout. Restore equivalent identity checks, prove wrong-target refusal, resolve lock ownership and verify the recovery path before any remote operation. Keep the existing gates in place.
 

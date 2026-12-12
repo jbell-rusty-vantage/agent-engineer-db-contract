@@ -26,8 +26,8 @@
   "sourceState": "Filesystem snapshot; may include uncommitted changes. No deployment or commit claim.",
   "inputs": {
     ".agent-docs/config.json": "ad970cbadf7b71d86f744d2d465aaf8f76886e1ac36c0f14c9b95055586387ad",
-    "README.md": "cf8f33d23aa840b9229b5d01c18760455845ea811d095d3be620870604cd0270",
-    "docs/DATABASE.md": "bc624105d2bc9b6e67aac51ee7521855c933bea42f158d1ac0fcc037e15123f8",
+    "README.md": "0e82077a0ef32cffe5147ac07ef83894583af46193f2bb886ac372bec7109115",
+    "docs/DATABASE.md": "5e2892a8ff2e640798401cac13c2725014b84830ed6c68cb5edc014e880f7ad8",
     "docs/SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md": "46c0ed1517139c8d7ce1abacea0efc2322f840428a528e95408832fc62aac0b8",
     "docs/knowledge-model/MIGRATION-RESULT.md": "b236fb2423c0faf887749b03835cde6ade5b152bf851eb8527a664d6246e12e6",
     "docs/knowledge-model/SCHEMA-SUMMARY.md": "e94b40020ff3d1d3acb50406b2b18df620cb5f564854aff35816433a0526a703",
@@ -37,7 +37,7 @@
     "docs/schema-workspace/WORKSPACE_LAYOUT_AND_SAMPLES.md": "b26b243a7925ff87a115190d2e7115199534b5bbc092136ec29d0dc8030c0359",
     "features/README.md": "7e981fa31b87eea85742718d1ea21c1aaaf3d18269f0f1e13639d7275194b1ae",
     "features/schema-change.md": "c60377a9e83643e9f76a1d74265c200dcdaa90d81ee4a4c994994b46538775d3",
-    "package.json": "a184e60f59f2c12c2303cc25049cc43729a26cae25375603b21a9668c3db38b5",
+    "package.json": "cb4e5c793efa663ace472c8174ecbb77dbb36123c3430cb6deba49aa3eeb25b2",
     "scripts/dev/dev_cli.py": "ec767c6b1b0afd7ba840d5e2e5850d101def0e27243611bae426f55926f57023",
     "scripts/generate-types.mjs": "fbaf20ee5e1975a30aa6d966e78c8cae0ae29df5416beee85779e410ef4b8f9a",
     "scripts/reset-disposable-local.mjs": "0b6e40c2557a39eeddef6909001a53eab39ead8592bc912afd39bf597bbeaa42",
@@ -47,10 +47,10 @@
   "semantic": {
     "inputs": {
       ".agent-docs/modules.json": "91a2439f1a9c1492c3ac24e1ef2fc8f62ef7360542668d9b9b9aae9c6ee427d0",
-      "package.json": "a184e60f59f2c12c2303cc25049cc43729a26cae25375603b21a9668c3db38b5",
+      "package.json": "cb4e5c793efa663ace472c8174ecbb77dbb36123c3430cb6deba49aa3eeb25b2",
       "scripts/generate-types-native.mjs": "456f40b9f6aafe0e2ea1889dc8600965e6f21ceca78efcc4a3e8df8c3b1731f5",
       "scripts/generate-types.mjs": "fbaf20ee5e1975a30aa6d966e78c8cae0ae29df5416beee85779e410ef4b8f9a",
-      "scripts/install-ai-engineer.mjs": "6dea5f50b6b79d49198372cd3a2d446386618d070cbe2e9a5ec5a17edbffe93d",
+      "scripts/install-ai-engineer.mjs": "f18bb1b6ae26a01fe473b57aaeead31d23d27c60e4e2383584d8607c45cebbf3",
       "scripts/install-manifest.mjs": "49fe757503530e62d58fddc0f83519a38233fea621b8d2bf2d21b24e09dd7ffa",
       "scripts/install-target.mjs": "ec5a567700f6e99423750eb8d83b4220bc864ee215ac7c6bb7e532d51dab5622",
       "scripts/install-target.test.mjs": "3cec14addb2c31156dc32af455976b309bbe98d91a251a91f6c42a8d9bd363f2",

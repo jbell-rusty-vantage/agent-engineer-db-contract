@@ -1,0 +1,17 @@
+{
+  "format": "ai-engineer-contract-version/2",
+  "version": "0.14.0",
+  "migration_head": "20261120120000_database_release_record",
+  "migrations": 207,
+  "migrations_sha256": "sha256:f5043b0c1ab93d3e9d228e8467f85b8d655fd393a03d312c2f18d3beb817faa1",
+  "components": {
+    "knowledge_verification": {
+      "version": "2.5.0",
+      "digest": "sha256:00550d59a2fe487a80e97d746d1897234e2f98c246091c06e5d2d5a07b108b88"
+    },
+    "mission_control": {
+      "version": "2.1.0",
+      "schema_sha256": "sha256:160e1f75f0f0a34ed92b66cc2324c0c61586a70390b7632d64d6ed0c7739c3ec"
+    }
+  }
+}
