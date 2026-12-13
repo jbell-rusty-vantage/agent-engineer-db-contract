@@ -4,7 +4,7 @@
   "migrations": {
     "files": 207,
     "head": "20261120120000_database_release_record.sql",
-    "sha256": "e9cbe7cee5497426aa481600e467bad6f967e26ccbda80a8b16fb67ab5e7be10"
+    "sha256": "f5043b0c1ab93d3e9d228e8467f85b8d655fd393a03d312c2f18d3beb817faa1"
   },
   "public": {
     "relations": [],
@@ -410,7 +410,6 @@
         "coordinator_handoff",
         "io_link",
         "normalized_event",
-        "normalized_event_202610",
         "normalized_event_202611",
         "normalized_event_202612",
         "normalized_event_202701",
@@ -418,8 +417,8 @@
         "normalized_event_202703",
         "normalized_event_202704",
         "normalized_event_202705",
+        "normalized_event_202706",
         "raw_event",
-        "raw_event_202610",
         "raw_event_202611",
         "raw_event_202612",
         "raw_event_202701",
@@ -427,8 +426,8 @@
         "raw_event_202703",
         "raw_event_202704",
         "raw_event_202705",
+        "raw_event_202706",
         "span",
-        "span_202610",
         "span_202611",
         "span_202612",
         "span_202701",
@@ -436,6 +435,7 @@
         "span_202703",
         "span_202704",
         "span_202705",
+        "span_202706",
         "trace",
         "usage_rollup"
       ]
