@@ -72,12 +72,12 @@ Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, no
 2. From an agent session without the repo tools: the claude.ai Supabase connector (project `wkythqbofmckbuoothhn`) or `docker exec <container> psql` for a lab.
 3. A claim about what is deployed needs a read of that copy now (`util.database_release`, `supabase_migrations.schema_migrations`), not a doc. `AIENG_DB_READER_DSN` is a secret: never print or commit it. The reader holds `pg_read_all_data`, so it can also read `vault` and `auth` unless the owner revokes that.
 
-## State on 2026-12-12, after the 0.14.0 cut (`./dev release status`)
+## State on 2026-12-14, after the 0.15.0 cut (`./dev release status`)
 
 | Plane | Verdict | Detail |
 | --- | --- | --- |
-| accepted | 0.14.0 | 207 migrations (the 0.12.0 chain), head `20261120120000`; pins Mission Control 2.1.0 (schema digest), Knowledge Services 2.5.0 |
-| `aieng-local` | at-accepted | stamped 0.14.0; Mission Control 2.1.0, Knowledge Services 2.5.0 |
+| accepted | 0.15.0 | 207 migrations (the 0.12.0 chain), head `20261120120000`; pins Mission Control 2.1.0 (schema digest), Knowledge Services 2.7.0 |
+| `aieng-local` | at-accepted | stamped 0.15.0; Mission Control 2.1.0, Knowledge Services 2.7.0 |
 | `aieng-db` | drift | stamped 0.12.0; Mission Control 1.13.0 (the pre-refactor lineage, 182 tables) |
 | `lab-aieng-research` | drift | stamped 0.12.0; 23 folded Build 08 drafts (read 2026-12-09; container not running on 2026-12-12) |
 | `lab-aieng-build04` | behind | unstamped; 16 accepted migrations missing (read 2026-12-09; container not running on 2026-12-12) |
@@ -86,7 +86,7 @@ Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the o
 
 ## Release hold (2026-12-12)
 
-The accepted record (0.14.0 since 2026-12-12) is local. A reader check found 0.12.0 on the remote with Mission Control 1.13.0. Four direct service consumers still bundle 0.12.0. The KS source component has advanced to 2.7.0 while 0.14.0 still pins 2.5.0. Replay with pinned inputs. Qualify consumer packages against the chosen candidate before promotion.
+The accepted record (0.15.0 since 2026-12-14) is local. A reader check found 0.12.0 on the remote with Mission Control 1.13.0. Knowledge Services and AI Engineer services re-vendor 0.15.0 locally; other direct consumers still bundle 0.12.0. 0.15.0 pins the KS component 2.7.0 that the KS source had already reached. Replay with pinned inputs. Qualify consumer packages against the chosen candidate before promotion.
 
 Step 7 is blocked. The installer still uses mission-db inspect and the referenced deployment lock is absent in the current Mission Control checkout. Restore equivalent identity checks, prove wrong-target refusal, resolve lock ownership and verify the recovery path before any remote operation. Keep the existing gates in place.
 

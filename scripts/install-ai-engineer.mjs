@@ -74,7 +74,7 @@ export { Refused };
 
 // KS knowledge_verification component pin: the one line to change for a new KS release (version + component digest,
 // from `node <ks-root>/packages/knowledge-db-contract/dist/cli.js manifest` on the merged release).
-export const KS_COMPONENT_PIN = Object.freeze({ version: "2.5.0", digest: "sha256:00550d59a2fe487a80e97d746d1897234e2f98c246091c06e5d2d5a07b108b88" });
+export const KS_COMPONENT_PIN = Object.freeze({ version: "2.7.0", digest: "sha256:16c2a924a8379ad90c249f6c17174e0667bcfec4a8dff2fcfc1a34577ec2d1d5" });
 export const PINS = Object.freeze({
   component: {
     name: "knowledge_verification",

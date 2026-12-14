@@ -1,7 +1,7 @@
 {
   "fingerprint": "sha256:00a911052ebc238d073573ac4f2a32485fe74a14196ce632ca41419ef3a913bf",
   "inputs": {
-    "contract_version": "0.14.0",
+    "contract_version": "0.15.0",
     "enrichment_sha256": "sha256:ba0f64891d6d24e5deed0df0b468fbf62f0c52cca20783cffb3cb323a877f277",
     "generated_types_sha256": "sha256:c6e86168c8d3347853169be5fe14bc6212d0e483ef40fca2642d26b42498f07a",
     "migration_head": "20261120120000",
