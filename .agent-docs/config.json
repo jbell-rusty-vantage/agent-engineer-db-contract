@@ -6,7 +6,8 @@
   "budgetBytes": 8192,
   "rules": [
     "Start with `./dev status` (JSON orientation); before finishing run `./dev check` (typecheck, npm test, version:check, the agent-docs check, provenance). What each feature does and the command that proves it: [features/README.md](features/README.md); how a schema change moves today, input for the owner's schema session and not a rule: [features/schema-change.md](features/schema-change.md).",
-    "Every commit ends with `Refs:` (OVE-n, B08-S<n>, D-<n>, AS-S<n>, ADR-NNNN) and, when they apply, `Decisions:` and `Docs:`; `./dev trace check` reports gaps, and the commit-msg hook (`./dev hooks install`) and CI warn only until the owner says block ([provenance](features/provenance.md)).",
+    "Use [private BellLabs GitHub Issues](https://github.com/jbell-rusty-vantage/belllabs-design/issues) for internal work. GH-n identifies issue n in belllabs-design. Keep private issue text out of public repositories.",
+    "Every commit ends with `Refs:` (GH-n, B08-S<n>, D-<n>, AS-S<n>, ADR-NNNN) and, when they apply, `Decisions:` and `Docs:`; `./dev trace check` reports gaps, and the commit-msg hook (`./dev hooks install`) and CI warn only until the owner says block ([provenance](features/provenance.md)).",
     "Commit each ordered migration and regenerated src/database.generated.ts together. This repository is the only migration and type authority; consumers pin the contract.",
     "Schema batches follow the review workspace protocol: recommended, approved by John, then executed; no unapproved migration, version cut or grant change.",
     "Preserve the populated shared database. Never bypass reset-disposable-local.mjs guards; fresh-chain proofs require a separate explicitly disposable project.",

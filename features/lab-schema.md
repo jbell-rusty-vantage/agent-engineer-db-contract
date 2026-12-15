@@ -8,7 +8,7 @@ disposable lab".
 - Code: [`scripts/lab-schema.mjs`](../scripts/lab-schema.mjs). It reuses the schema workspace's introspection
   ([schema workspace](schema-workspace.md)) and the pinned Supabase CLI ([type generation](type-generation.md)).
 - Tests: [`scripts/lab-schema.test.mjs`](../scripts/lab-schema.test.mjs), in `npm test` (offline, no database).
-- Output: [`belllabs-design/schema`](../../../belllabs-design/schema/README.md)
+- Output: [`belllabs-design/ai-engineer/database/postgres/schema`](../../../belllabs-design/ai-engineer/database/postgres/schema/README.md)
   in the private design checkout. Review the generated diff before committing.
 
 ## Drive it

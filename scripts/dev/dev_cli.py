@@ -14,7 +14,7 @@ data, typed exit codes, and an error names the fix. Standard library only, so ``
                                 node .agent-docs/cli.mjs check --repo ., then the provenance check
                                 (trace.py check --range <upstream>..HEAD, warn-only)
   ./dev test unit|installer     npm test | npm run test:installer
-  ./dev trace show|build|check|linear pull   the provenance chain (docs/tools/trace.py)
+  ./dev trace show|build|check|github pull   the provenance chain (docs/tools/trace.py)
   ./dev hooks install|status    the warn-only commit-msg hook (scripts/dev/hooks/commit-msg)
   ./dev slow                    the slow commands CI runs on a disposable stack: printed, never run
   ./dev planes list|show P|check            the data-plane registry config/planes.toml (no network)
@@ -278,7 +278,7 @@ def status() -> int:
     porcelain = [line for line in git("status", "--porcelain").splitlines() if line]
     recorded = contract_version()
     chain = migrations()
-    snapshot = ROOT / ".sdlc" / "trace" / "linear-snapshot.json"
+    snapshot = ROOT / ".sdlc" / "trace" / "github-snapshot.json"
     hints = []
     if ahead:
         hints.append(f"{ahead} commit(s) not pushed to {up}")
@@ -292,7 +292,7 @@ def status() -> int:
     if hook_state() != "managed":
         hints.append("the provenance commit-msg hook is not installed: `./dev hooks install`")
     if not snapshot.is_file():
-        hints.append("no Linear snapshot: OVE ids are checked for shape only (`./dev trace linear pull`)")
+        hints.append("no GitHub snapshot: GH ids are checked for shape only (`./dev trace github pull`)")
     if not REVIEW_WORKSPACE.is_dir():
         hints.append("the review workspace is absent: B08-S<n> and D-<n> refs are noted, not checked")
     emit(
@@ -313,7 +313,7 @@ def status() -> int:
             "migrations": chain,
             "local_databases": supabase_stacks(),
             "hooks": {"commit-msg": hook_state(), "dir": str(hooks_dir())},
-            "trace": {"linear_snapshot": snapshot.is_file()},
+            "trace": {"github_snapshot": snapshot.is_file()},
             "siblings": {name: path.is_dir() for name, path in SIBLINGS.items()},
             "entrypoints": ENTRYPOINTS,
             "hints": hints,
@@ -521,7 +521,7 @@ def main() -> int:
     p_test.add_argument("layer", choices=sorted(TEST_LAYERS))
     sub.add_parser(
         "trace",
-        help="the provenance chain: show ID | build | check | linear pull",
+        help="the provenance chain: show ID | build | check | github pull",
         description="Examples: ./dev trace show AS-S9   ./dev trace check   ./dev trace build",
         add_help=False,
     )
