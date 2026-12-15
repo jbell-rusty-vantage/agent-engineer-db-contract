@@ -6,6 +6,7 @@ authority; these files are navigation (SPEC-03 K5, OVE-243). Start every session
 
 | Feature | Reach it with | Proven by |
 | --- | --- | --- |
+| [Cloud development seeds](../docs/CLOUD.md) | `node scripts/cloud.mjs --help` | `node --test scripts/cloud.test.mjs` and [disposable proof](../scripts/cloud-proof.mjs) |
 | [Install a target](install-a-target.md) | `scripts/install-ai-engineer.mjs` (local disposable, remote reinstall, wipe) | `npm run test:installer`; CI fresh install + repeat |
 | [Schema workspace](schema-workspace.md) | `npm run workspace:build\|check\|validate\|materialize` | `npm test` (offline); CI `workspace:check` / `workspace:validate` |
 | [SQL suites](sql-suites.md) | `supabase/tests/*.sql` through `psql` on a disposable stack | CI step "SQL suites" |

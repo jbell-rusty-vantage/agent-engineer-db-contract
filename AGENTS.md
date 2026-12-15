@@ -7,6 +7,7 @@ Lifecycle: Active schema and dependency authority.
 
 Read the relevant documents below before changing behavior. Inspect more-specific AGENTS.md files in the destination directory. Accepted docs record settled decisions; proposed, reference, and deprecated docs are labelled context. The map is navigation, not proof of implementation or deployment.
 
+- For isolated BellLabs tasks use the [cloud database skill](.agents/skills/ai-engineer-cloud-db/SKILL.md). Follow the same [procedure](docs/CLOUD.md) on Codex and Claude Code. Keep every named store and private environment file outside the task.
 - Start with `./dev status` (JSON orientation); before finishing run `./dev check` (typecheck, npm test, version:check, the agent-docs check, provenance). What each feature does and the command that proves it: [features/README.md](features/README.md); how a schema change moves today, input for the owner's schema session and not a rule: [features/schema-change.md](features/schema-change.md).
 - Every commit ends with `Refs:` (OVE-n, B08-S<n>, D-<n>, AS-S<n>, ADR-NNNN) and, when they apply, `Decisions:` and `Docs:`; `./dev trace check` reports gaps, and the commit-msg hook (`./dev hooks install`) and CI warn only until the owner says block ([provenance](features/provenance.md)).
 - Commit each ordered migration and regenerated src/database.generated.ts together. This repository is the only migration and type authority; consumers pin the contract.
@@ -33,6 +34,7 @@ Read `docs/agents/CODE-MAP.md` for source entrypoints, interfaces, dependencies,
 
 ### Task routes
 
+- Isolated Claude Code and Codex task databases, development seeds, compatibility proof and recovery: `docs/CLOUD.md`
 - Which copy of the AI Engineer database (remote, labs) is at which release; how to read each; who owns which schemas (AI Engineer, Mission Control, Knowledge Services): `docs/DATABASE.md`
 - Schema ownership, local workflow, reset guard, generation: `README.md`
 - Knowledge model and schema boundaries: `docs/knowledge-model/SCHEMA-SUMMARY.md`
@@ -52,7 +54,7 @@ Documentation: `node .agent-docs/cli.mjs check --repo .`; refresh with `node .ag
 
 [Docs index]|root:.
 |.:{README.md}
-|docs:{DATABASE.md,SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md}
+|docs:{CLOUD.md,DATABASE.md,SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md}
 |docs/knowledge-model:{SCHEMA-SUMMARY.md}
 |docs/schema-workspace:{INTENT_AND_EXECUTOR_CONTRACTS.md}
 <!-- END GENERATED: agent-docs -->

@@ -9,6 +9,7 @@ Full interfaces, dependencies, tests, and architecture: [semantic map](../docs/a
 |---|---|---|
 | [type-generation](../docs/agents/CODE-MAP.md#type-generation) | Supabase/native type generation and drift checking. | scripts/generate-types.mjs |
 | [reset-guard](../docs/agents/CODE-MAP.md#reset-guard) | Allows reset only for explicitly disposable databases. | scripts/reset-disposable-local.mjs |
+| [cloud-database](../docs/agents/CODE-MAP.md#cloud-database) | Check aggregate and consumer pins, load development editions into a new task installation, verify scoped credentials and refusal evidence. | scripts/cloud.mjs |
 | [root-installer](../docs/agents/CODE-MAP.md#root-installer) | Ordered, idempotent, interrupt-safe install of an AI Engineer database: pinned knowledge_verification component (KS CLI), domain migrations, custody/grant verification, KS executor seal-key registration (KS CLI `seal-key`), Mission Control common release (mission-db), JSON receipt; plus the confirm-target remote reinstall and the manifest-bounded wipe with dry-run. | scripts/install-ai-engineer.mjs |
 | [schema-workspace-generator](../docs/agents/CODE-MAP.md#schema-workspace-generator) | Introspects pg_catalog into schema-ir.v1, merges curated enrichment, renders the committed workspace, and checks or validates drift; owns the committed workspace/ tree (ai-engineer-schema-workspace/3), which is read by id starting at workspace/manifest.json and never enumerated. | scripts/schema-workspace/cli.mjs |
 

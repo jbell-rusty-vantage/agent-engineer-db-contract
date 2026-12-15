@@ -306,15 +306,17 @@ describe("target gates", () => {
 
 describe("pins", () => {
   const mcSchema = join(mcRoot, PINS.missionControl.schemaPath);
+  const pinRoot = resolve(process.env.AIDB_TEST_KS_ROOT ?? join(repository, "..", "..", "platform", "agent-knowledge-services"));
+  const pinCli = join(pinRoot, "packages", "knowledge-db-contract", "dist", "cli.js");
   it("Mission Control: the pinned schema version's bytes match the pinned digest", { skip: !existsSync(mcSchema) && "MC checkout not present" }, () => {
     assert.equal(createHash("sha256").update(readFileSync(mcSchema)).digest("hex"), PINS.missionControl.schemaSha256);
     assert.match(PINS.missionControl.schemaPath, new RegExp(`/versions/${PINS.missionControl.version.replaceAll(".", "\\.")}/schema\\.sql$`));
   });
-  it("the KS pin is one line and matches the component at --ks-root (default: the KS main checkout)", { skip: !existsSync(ksCli) && "KS dist not built" }, () => {
+  it("the KS pin is one line and matches the component at --ks-root (default: the KS main checkout)", { skip: !process.env.AIDB_TEST_KS_ROOT && !existsSync(pinCli) && "KS dist not built" }, () => {
     assert.deepEqual(Object.keys(KS_COMPONENT_PIN), ["version", "digest"]);
     assert.equal(PINS.component.version, KS_COMPONENT_PIN.version);
-    assert.equal(componentCli(resolve(repository, "..", "..", "platform", "agent-knowledge-services")), ksCli);
-    const manifest = JSON.parse(spawnSync(process.execPath, [ksCli, "manifest"], { encoding: "utf8" }).stdout.replace(/^[^{]*/, ""));
+    assert.equal(componentCli(pinRoot), pinCli);
+    const manifest = JSON.parse(spawnSync(process.execPath, [pinCli, "manifest"], { encoding: "utf8" }).stdout.replace(/^[^{]*/, ""));
     assert.equal(manifest.component_version, KS_COMPONENT_PIN.version, "update KS_COMPONENT_PIN when --ks-root moves to a new release");
     assert.equal(manifest.component_digest, KS_COMPONENT_PIN.digest);
   });

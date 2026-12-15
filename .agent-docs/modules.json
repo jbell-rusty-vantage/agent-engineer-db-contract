@@ -64,7 +64,8 @@
       "summary": "Supabase/native type generation and drift checking.",
       "entrypoints": [
         "scripts/generate-types.mjs",
-        "scripts/generate-types-native.mjs"
+        "scripts/generate-types-native.mjs",
+        "scripts/partition-window.mjs"
       ],
       "interface": [
         "Generation/check scripts with explicit database-target validation."
@@ -95,6 +96,36 @@
         "Never use a map or a documentation job to bypass the shared-data reset guard."
       ],
       "uses": []
+    },
+    {
+      "id": "cloud-database",
+      "path": "scripts",
+      "kind": "module",
+      "state": "implemented",
+      "summary": "Check aggregate and consumer pins, load development editions into a new task installation, verify scoped credentials and refusal evidence.",
+      "entrypoints": [
+        "scripts/cloud.mjs",
+        "scripts/cloud/pins.mjs",
+        "scripts/cloud/vendor.py",
+        "scripts/cloud/identity.mjs",
+        "scripts/cloud/logins.mjs",
+        "scripts/cloud/seed.mjs"
+      ],
+      "interface": [
+        "node scripts/cloud.mjs check --mc-root PATH --ks-root PATH [--installed]",
+        "node scripts/cloud.mjs seed --state ABS --mc-root PATH --ks-root PATH [--edition quota-v2]",
+        "node scripts/cloud.mjs verify --state ABS --mc-root PATH --ks-root PATH [--edition quota-v2]"
+      ],
+      "tests": [
+        "scripts/cloud.test.mjs",
+        "scripts/cloud-proof.mjs"
+      ],
+      "constraints": [
+        "Only a new launcher-owned disposable project may receive these fixture rows and test logins. Never change a release or an existing grant to fix setup."
+      ],
+      "uses": [
+        "root-installer"
+      ]
     },
     {
       "id": "root-installer",

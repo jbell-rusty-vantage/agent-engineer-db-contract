@@ -19,6 +19,7 @@ Paths below are repository-relative. Use the task routes, then search the module
 | [schema](#schema) | supabase | Shared Supabase configuration and ordered migration authority. | implemented |
 | [type-generation](#type-generation) | scripts | Supabase/native type generation and drift checking. | implemented |
 | [reset-guard](#reset-guard) | scripts | Allows reset only for explicitly disposable databases. | implemented |
+| [cloud-database](#cloud-database) | scripts | Check aggregate and consumer pins, load development editions into a new task installation, verify scoped credentials and refusal evidence. | implemented |
 | [root-installer](#root-installer) | scripts | Ordered, idempotent, interrupt-safe install of an AI Engineer database: pinned knowledge_verification component (KS CLI), domain migrations, custody/grant verification, KS executor seal-key registration (KS CLI `seal-key`), Mission Control common release (mission-db), JSON receipt; plus the confirm-target remote reinstall and the manifest-bounded wipe with dry-run. | implemented |
 | [schema-workspace-generator](#schema-workspace-generator) | scripts/schema-workspace | Introspects pg_catalog into schema-ir.v1, merges curated enrichment, renders the committed workspace, and checks or validates drift; owns the committed workspace/ tree (ai-engineer-schema-workspace/3), which is read by id starting at workspace/manifest.json and never enumerated. | implemented |
 
@@ -74,7 +75,7 @@ Shared Supabase configuration and ordered migration authority.
 
 Supabase/native type generation and drift checking.
 
-**Enter:** [`scripts/generate-types.mjs`](../../scripts/generate-types.mjs), [`scripts/generate-types-native.mjs`](../../scripts/generate-types-native.mjs)
+**Enter:** [`scripts/generate-types.mjs`](../../scripts/generate-types.mjs), [`scripts/generate-types-native.mjs`](../../scripts/generate-types-native.mjs), [`scripts/partition-window.mjs`](../../scripts/partition-window.mjs)
 **Interface:** Generation/check scripts with explicit database-target validation.
 **Package:** not a standalone package
 **Export subpaths:** none declared. Declared metadata; build outputs are not read.
@@ -109,6 +110,26 @@ Allows reset only for explicitly disposable databases.
 
 - [reference] [`docs/DATABASE.md`](../../docs/DATABASE.md) — Which copy of the AI Engineer database (remote, labs) is at which release; how to read each; who owns which schemas (AI Engineer, Mission Control, Knowledge Services)
 - [reference] [`README.md`](../../README.md) — Schema ownership, local workflow, reset guard, generation
+
+## cloud-database
+
+**scripts** · module · implemented
+
+Check aggregate and consumer pins, load development editions into a new task installation, verify scoped credentials and refusal evidence.
+
+**Enter:** [`scripts/cloud.mjs`](../../scripts/cloud.mjs), [`scripts/cloud/pins.mjs`](../../scripts/cloud/pins.mjs), [`scripts/cloud/vendor.py`](../../scripts/cloud/vendor.py), [`scripts/cloud/identity.mjs`](../../scripts/cloud/identity.mjs), [`scripts/cloud/logins.mjs`](../../scripts/cloud/logins.mjs), [`scripts/cloud/seed.mjs`](../../scripts/cloud/seed.mjs)
+**Interface:** node scripts/cloud.mjs check --mc-root PATH --ks-root PATH [--installed], node scripts/cloud.mjs seed --state ABS --mc-root PATH --ks-root PATH [--edition quota-v2], node scripts/cloud.mjs verify --state ABS --mc-root PATH --ks-root PATH [--edition quota-v2]
+**Package:** not a standalone package
+**Export subpaths:** none declared. Declared metadata; build outputs are not read.
+**Declared internal package dependencies:** none declared
+**Other runtime dependencies:** none declared
+**Reviewed runtime/data relationships:** [root-installer](#root-installer)
+**Checks:** [`scripts/cloud.test.mjs`](../../scripts/cloud.test.mjs), [`scripts/cloud-proof.mjs`](../../scripts/cloud-proof.mjs)
+- Only a new launcher-owned disposable project may receive these fixture rows and test logins. Never change a release or an existing grant to fix setup.
+
+**Architecture and detailed docs:**
+
+- [reference] [`docs/CLOUD.md`](../../docs/CLOUD.md) — Isolated Claude Code and Codex task databases, development seeds, compatibility proof and recovery
 
 ## root-installer
 

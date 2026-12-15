@@ -156,21 +156,16 @@ function lastJson(text) {
   return JSON.parse(text.slice(start));
 }
 
-function supabaseBin() {
-  const bin = join(repository, "node_modules", ".bin", process.platform === "win32" ? "supabase.cmd" : "supabase");
-  if (!existsSync(bin)) throw new Refused("TOOL_MISSING", "pinned supabase CLI (pnpm install)");
-  return bin;
-}
-
-function supabase(args, options) {
-  // .cmd shims need a shell on Windows; arguments are fixed flags and validated paths.
-  if (process.platform === "win32") {
-    const quoted = [supabaseBin(), ...args].map((a) => (/[\s"]/.test(a) ? `"${a.replaceAll('"', '\\"')}"` : a)).join(" ");
-    const result = spawnSync(quoted, { ...options, encoding: "utf8", windowsHide: true, shell: true, timeout: 600_000 });
-    if (result.status !== 0 && !options?.allowFailure) throw new Error(`supabase ${args[0]} exited ${result.status}: ${(result.stderr || result.stdout || "").slice(-800)}`);
-    return result;
-  }
-  return run(supabaseBin(), args, options);
+// Pass a workdir as one literal argument on every platform, including Windows.
+// A failing status command may have printed credentials. Never forward its output.
+export function localSupabase(args, launch = spawnSync) {
+  const entry = join(repository, "node_modules", "supabase", "dist", "supabase.js");
+  if (!existsSync(entry)) throw new Refused("TOOL_MISSING", "pinned supabase CLI (pnpm install)");
+  const result = launch(process.execPath, [entry, ...args], {
+    encoding: "utf8", windowsHide: true, shell: false, timeout: 600_000,
+  });
+  if (result.status !== 0) throw new Refused("LOCAL_SUPABASE_FAILED", args[0] + " exited " + result.status);
+  return result;
 }
 
 // Remote path: the CLI's own entry under node with shell: false, so a credential argument never meets a shell; output
@@ -209,7 +204,7 @@ export function assertDisposableWorkdir(workdir) {
 }
 
 export function resolveDsn(workdir) {
-  const out = supabase(["status", "-o", "env", "--workdir", workdir], { allowFailure: false }).stdout;
+  const out = localSupabase(["status", "-o", "env", "--workdir", workdir]).stdout;
   const line = out.split(/\r?\n/).find((l) => l.startsWith("DB_URL="));
   if (!line) throw new Refused("DSN_UNRESOLVED", "supabase status did not report DB_URL");
   const dsn = line.slice("DB_URL=".length).replace(/^"|"$/g, "");
@@ -344,7 +339,7 @@ export async function domainMigrations(context) {
   const pending = versions.filter((v) => !appliedBefore.includes(v));
   if (pending.length) {
     if (context.remote) supabaseDbUrl(["migration", "up", "--workdir", migrationsRoot], context.target.dsn, { cwd: migrationsRoot });
-    else supabase(["migration", "up", "--local", "--workdir", context.workdir], {});
+    else localSupabase(["migration", "up", "--local", "--workdir", context.workdir]);
   }
   const appliedAfter = await withClient(context.target.dsn, async (c) =>
     (await c.query("select version from supabase_migrations.schema_migrations order by version")).rows.map((r) => r.version));
