@@ -90,7 +90,7 @@ Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the o
 
 The accepted record (0.15.0 since 2026-12-14) is local. A reader check found 0.12.0 on the remote with Mission Control 1.13.0. Knowledge Services and AI Engineer services re-vendor 0.15.0 locally; other direct consumers still bundle 0.12.0. 0.15.0 pins the KS component 2.7.0 that the KS source had already reached. Replay with pinned inputs. Qualify consumer packages against the chosen candidate before promotion.
 
-Step 7 is blocked. The installer still uses mission-db inspect and the referenced deployment lock is absent in the current Mission Control checkout. Restore equivalent identity checks, prove wrong-target refusal, resolve lock ownership and verify the recovery path before any remote operation. Keep the existing gates in place.
+Step 7 is blocked. The installer dispatches wipe and remote reinstall separately (scripts/install-ai-engineer.mjs, main entry). The list of gates above does not authorize either action or establish an executable sequence. The installer still uses mission-db inspect and the referenced deployment lock is absent in the current Mission Control checkout. Restore equivalent identity checks, prove wrong-target refusal, resolve lock ownership and verify the recovery path before any remote operation. Keep the existing gates in place.
 
 ## Next steps (owner decisions of 2026-12-09)
 

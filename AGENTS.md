@@ -45,7 +45,7 @@ Read `docs/agents/CODE-MAP.md` for source entrypoints, interfaces, dependencies,
 
 ## Neighbours
 
-From the BellLabs root see _local-launchers/DATABASES.md for registered stores and belllabs-design/platform/sprints/UNITS.md for sequencing. platform/agent-knowledge-services supplies SQL and platform/agentic-mission-control supplies the MC component. Check each consumer’s installed package separately from its vendor archive and lockfile.
+From the BellLabs root see _local-launchers/DATABASES.md for registered stores and belllabs-design/platform/sprints/UNITS.md for sequencing. platform/agent-knowledge-services supplies SQL and platform/agentic-mission-control supplies the MC component. For the four installations check node_modules/@aiengineer/database-contract/package.json under packages/knowledge-db, packages/persistence and apps/verification-executor in KS, plus packages/application in aiengineer/ai-engineer-services. Follow package links. Read package/package.json inside each vendor archive separately from the lockfile. Neither proves deployed compatibility.
 
 ## Rules
 
