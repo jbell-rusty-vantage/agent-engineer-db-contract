@@ -7,18 +7,18 @@ Start with contract.version.json for the accepted aggregate and releases/ for ea
 
 ## Run
 
-Use ./dev.ps1 in PowerShell in place of ./dev. Start in this directory with Python 3.11+, Node and project dependencies already available.
+Use ./dev.ps1 in PowerShell in place of ./dev. Start in this directory with Python 3.11+, Git and Node (CI uses 22).
 
 | Task | Command or boundary |
 |---|---|
 | Up | No dev start verb. Database startup is outside this offline walk. |
 | Run | No service. The installer is gated and excluded here, including help probes. |
-| Check | `./dev check` runs type, unit, version, documentation, plane and provenance checks. |
-| Status | `./dev status` reports checkout and Docker metadata. `./dev planes check` validates configuration offline. |
+| Check | Bare clone: `./dev check --source` checks version, docs, planes, developer tests and provenance. Full `./dev check` adds typecheck and npm tests and requires prepared node_modules. |
+| Status | `./dev status` reports offline checkout and Docker metadata only. A disposable prefix proves no authority. `./dev planes check` validates configuration offline. |
 
 ## Database and stack
 
-config/planes.toml maps aieng-local to Supabase Postgres on 55822. The research corpus on 55722 and active Mission Control are separate. Consult the BellLabs register before choosing a target. Release status opens sessions. Remote promotion is held pending identity tooling and explicit approval.
+config/planes.toml maps aieng-local to Supabase Postgres on 55822. The research corpus on 55722 and active Mission Control are separate. Consult the BellLabs register before choosing a target. `./dev release status` opens LIVE sessions on all active Postgres planes by default, including remote with a configured reader. Scope authorized reads with `--plane P`. A null component is unobserved. Remote promotion is held pending identity tooling, recovery proof, lock ownership and explicit approval.
 
 ## Find
 
@@ -45,20 +45,20 @@ Read `docs/agents/CODE-MAP.md` for source entrypoints, interfaces, dependencies,
 
 ## Neighbours
 
-From the BellLabs root see _local-launchers/DATABASES.md for registered stores and belllabs-design/platform/sprints/UNITS.md for sequencing. platform/agent-knowledge-services supplies SQL and platform/agentic-mission-control supplies the MC component. For the four installations check node_modules/@aiengineer/database-contract/package.json under packages/knowledge-db, packages/persistence and apps/verification-executor in KS, plus packages/application in aiengineer/ai-engineer-services. Follow package links. Read package/package.json inside each vendor archive separately from the lockfile. Neither proves deployed compatibility.
+From the BellLabs root see _local-launchers/DATABASES.md for registered stores and belllabs-design/platform/sprints/UNITS.md for sequencing. platform/agent-knowledge-services supplies SQL and platform/agentic-mission-control supplies the MC component. For the four installations check node_modules/@aiengineer/database-contract/package.json under packages/knowledge-db, packages/persistence and apps/verification-executor in KS, plus packages/application in aiengineer/ai-engineer-services. Run `./dev consumers` here for a read-only comparison of both vendor archives (package/package.json and contract record, SHA-256) with the four local declarations and installed package and release versions. Exit 1 lists missing or mismatched evidence. Check lockfiles separately. Only a verified target read can establish deployed state.
 
 ## Rules
 
 - For isolated BellLabs tasks use the [cloud database skill](.agents/skills/ai-engineer-cloud-db/SKILL.md). Follow the same [procedure](docs/CLOUD.md) on Codex and Claude Code. Keep every named store and private environment file outside the task.
 - Use [the feature map](features/README.md) for behavior and proof. Check the local guide before editing a subdirectory.
 - Use [private BellLabs GitHub Issues](https://github.com/jbell-rusty-vantage/belllabs-design/issues) for internal work. GH-n identifies issue n in belllabs-design. Keep private issue text out of public repositories.
-- Every commit ends with `Refs:` (GH-n, B08-S<n>, D-<n>, AS-S<n>, ADR-NNNN) and, when they apply, `Decisions:` and `Docs:`; `./dev trace check` reports gaps, and the commit-msg hook (`./dev hooks install`) and CI warn only until the owner says block ([provenance](features/provenance.md)).
+- Every commit ends with `Refs:` (GH-n, B08-S<n>, D-<n>, AS-S<n>, ADR-NNNN or none with a reason for chores) and, when they apply, `Decisions:` and `Docs:`; `./dev trace check` reports gaps, and the commit-msg hook (`./dev hooks install`) and CI warn only until the owner says block ([provenance](features/provenance.md)).
 - Commit each ordered migration and regenerated src/database.generated.ts together. This repository is the only migration and type authority; consumers pin the contract.
 - Schema batches follow the review workspace protocol: recommended, approved by John, then executed; no unapproved migration, version cut or grant change.
 - Preserve the populated shared database. Never bypass reset-disposable-local.mjs guards; fresh-chain proofs require a separate explicitly disposable project.
-- Accepted change to release to remote: owning source (here, `mc-db-contract`, `knowledge-db-contract`) → John approves → lab draft → migration and types in one commit → one contract release cut → fresh install from empty proves it → consumers re-pin → remote only on John's go through the installer gates. Read any copy with `./dev release status` and the read-only `aieng_reader`; never read with the admin DSN or print `AIENG_DB_READER_DSN`: [docs/DATABASE.md](docs/DATABASE.md#changing-the-database-accepted-change-to-remote).
+- Accepted change to release to remote: owning source (here, `mc-db-contract`, `knowledge-db-contract`) → John approves → lab draft → migration and types in one commit → one contract release cut → fresh install from empty proves it → consumers re-pin → remote only on John's go through the installer gates. For remote inspection use only the read-only `aieng_reader`. Never read with the admin DSN or print `AIENG_DB_READER_DSN`: [docs/DATABASE.md](docs/DATABASE.md#changing-the-database-accepted-change-to-remote).
 - scripts/install-ai-engineer.mjs is the only release and fresh-install path; db:start, db:migrate and scripts/apply-disposable-migration.mjs are disposable development tools. The remote aieng-db is reached only through its --remote-reinstall and wipe gates, on John's explicit go.
-- Local by default: workspace:* read --db-url or a loopback AIENG_DB_LOCAL_DSN, and AIENG_DB_ADMIN_DSN only with --target remote; `./dev db status|schema|query --plane P` reads any plane read-only (config/planes.toml, copied from Mission Control). Never write the AI Engineer Aura graph 4773dc72.
+- Local by default: workspace:* read --db-url or a loopback AIENG_DB_LOCAL_DSN, and AIENG_DB_ADMIN_DSN only with --target remote; `./dev db status|schema|query --plane P` opens live Postgres sessions, read-only by default (config/planes.toml). Never write the AI Engineer Aura graph 4773dc72.
 - Cloud type regeneration requires an explicit project identity. Deployment claims require current evidence (read the target's supabase_migrations.schema_migrations), not historical documentation.
 - workspace/ is generated by npm run workspace:build; edit workspace-enrichment/ or the generator, never the tree; CI fails on drift (workspace:check) or non-reproducible pages (workspace:validate).
 - Search explicit source paths first. Do not recursively enumerate artifacts, outputs, runs, receipts, caches, dependencies, or private notes.
@@ -67,7 +67,7 @@ From the BellLabs root see _local-launchers/DATABASES.md for registered stores a
 
 features/schema-change.md records an earlier workflow. Treat BUILD schema notes, recovery notes and README release history as dated evidence. Use docs/DATABASE.md for the approval sequence.
 
-Documentation: `node .agent-docs/cli.mjs check --repo .`; refresh with `node .agent-docs/cli.mjs build --repo .`. Edit `.agent-docs/config.json` to change this guide.
+Documentation: `node .agent-docs/cli.mjs check --repo .`; refresh with `node .agent-docs/cli.mjs build --repo .`. Edit `.agent-docs/config.json` for rules or `.agent-docs/cli.mjs` for the guide layout.
 
 [Docs index]|root:.
 |.:{README.md}

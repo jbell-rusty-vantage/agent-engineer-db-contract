@@ -2,7 +2,7 @@
 
 For Claude Code or Codex use the [isolated task procedure](CLOUD.md) and the [versioned development seeds](../seeds/development/manifest.json). Do not point a task at any named plane on this page.
 
-One Postgres database (Supabase) holds AI Engineer, Mission Control's AI Engineer installation and Knowledge Services. This page says where every copy of it lives, how to read each one, and how to tell which schema it carries. It replaces the missing `docs/navigation/DATA-PLANES-AND-CREDENTIALS.md` that older pages cite. Owner rules from 2026-12-09.
+One Postgres database (Supabase) holds AI Engineer, Mission Control's AI Engineer installation and Knowledge Services. This page describes the configured planes and dated evidence. Check the machine register for active stores. It replaces the missing `docs/navigation/DATA-PLANES-AND-CREDENTIALS.md` that older pages cite. Owner rules from 2026-12-09.
 
 ## One database, one version
 
@@ -16,9 +16,9 @@ The [contract release](../contract.version.json) names one aggregate and pins bo
 
 - **Accepted means local.** The owner accepts one schema locally; that schema is the release. The remote follows only when the owner says so.
 - `scripts/install-ai-engineer.mjs` is the only release installer. It stamps `util.database_release`. KS checks `api.database_release()` at startup. MC's own stack checks its separate component version.
-- A migration that does not touch a table leaves it and its data alone. Only a table whose shape changes in a way its rows cannot be converted loses data.
+- Review data changes and dependencies in each migration. A release number cannot establish that a migration preserves data.
 
-Biotech is a separate database (`bxnetwiimwhtlrjlbtab`) with its own contract. Mission Control installs its component there too; nothing on this page applies to it.
+Biotech has a separate owner. Do not infer a deployed MC component or a working deployment path from its wrapper.
 
 ## Where every copy lives
 
@@ -27,12 +27,16 @@ Biotech is a separate database (`bxnetwiimwhtlrjlbtab`) with its own contract. M
 | `aieng-local` | **The canonical local database** (owner, 2026-12-09): Supabase workdir `aiengineer/aieng-local`, container `supabase_db_disposable-aieng-local`, port 55822 (API 55821). The canonical KS and coordinator store. Active Mission Control and the research corpus use separate stores. Check the BellLabs root register at `_local-launchers/DATABASES.md` and verify the installed release separately. Install only through `install-ai-engineer.mjs` (the plane's `installer` line in `config/planes.toml`) | Development data. "disposable-" is the installer's local gate |
 | `aieng-db` | Remote Supabase project `wkythqbofmckbuoothhn` ("supabase-blue-ocean") | **Tables disposable.** The owner may wipe and reinstall them |
 | `aieng-storage` | The same project's buckets | **Protected.** `ai-engineer-transcripts` and `matthew-berman-transcripts` are written daily by the source-intake task (`aiengineer/ai-engineer-services/packages/source-intake`, storage objects only, no tables); `research-ingestion-intents` and `ai-engineer-cloud-bucket` cannot be recreated. The installer's wipe never drops a bucket or a storage object; it removes only this repository's own policies and triggers on `storage.objects`, which the reinstall recreates (`scripts/install-target.mjs`) |
-| `lab-aieng-research` | Local container `supabase_db_disposable-aieng-research-012`, port 55722 (`platform/ai-engineer-research-2026-11-02/research-lab`) | Local lab with checkpoints |
+| `lab-aieng-research` | Local container `supabase_db_disposable-aieng-research-012`, port 55722 (retained corpus) | Local lab with checkpoints |
 | `lab-aieng-build04` | Local container `supabase_db_disposable-aieng-build04`, port 55622 (`.../lab`) | Older Build 08 lab, unstamped |
 
-Mission Control's `./dev up` stacks (`mission-control-local-*`, `mc-disposable-*`) are plain `postgres:16` today and hold only Mission Control's schemas. Moving them onto the shared local Supabase database is planned (next steps below).
+Preserve registered databases regardless of a `disposable-` prefix. Active MC uses a separate store.
 
 ## How to read any copy
+
+**Offline** `./dev status` reads checkout and Docker metadata. `./dev planes check` checks registry consistency. `./dev consumers` [compares packages](../features/version-and-release.md#consumers) without contacting a database.
+
+**Live** The commands below require separate authority. Limit `./dev release status` with `--plane <plane>` or it attempts every active Postgres plane, including a remote with a configured reader. A successful process can contain `not-read` or `unreachable` results. Check each plane. An `at-accepted` verdict compares stamp version, migration IDs and observed component versions. It does not prove SQL bytes or completeness. Inspect `unobserved_components` and independently verify any missing component before claiming compatibility.
 
 | Want | Do |
 | --- | --- |
@@ -50,21 +54,21 @@ from util.database_release order by release_seq desc limit 1;
 select max(version), count(*) from supabase_migrations.schema_migrations;
 ```
 
-`./dev release status` verdicts: `at-accepted`, `behind` (accepted migrations missing), `ahead` (migrations not in any release), `diverged` (both), `drift` (same migrations, a component version differs), `empty`. Lab drafts already folded into released migrations (`supabase/drafts/`) are reported as a note, not as new schema.
+`./dev release status` verdicts: `at-accepted`, `behind` (accepted migrations missing), `ahead` (migrations not in any release), `diverged` (both), `drift` (same migrations, stamp absent or stamp or observed component version differs), `empty`. Lab drafts already folded into released migrations (`supabase/drafts/`) are reported as a note, not as new schema.
 
 Remote reads use the read-only login `aieng_reader` (`AIENG_DB_READER_DSN` in `.secrets/aieng-db.env`, created by the owner on 2026-12-09; `default_transaction_read_only` on), so `--yes-remote` is no longer needed to read.
 
 ## Changing the database: accepted change to remote
 
-Owner rules of 2026-12-09, with the steps as practised in [schema-change.md](../features/schema-change.md) (the owner's schema session still decides its open points). A change is "accepted" when it is a release **locally**; the remote is a separate, later decision.
+Owner rules of 2026-12-09. [Schema-change notes](../features/schema-change.md) are historical. A change is "accepted" when it is a release **locally**; the remote is a separate, later decision.
 
 1. **Edit only the owning source:** AI Engineer schemas in `supabase/migrations/` here; Mission Control in `mission-control-db-contract` (`mc-db-contract` cuts its component); Knowledge Services in `knowledge-db-contract` plus binding migrations here. Never change a lab or the remote by hand.
 2. **Recommend, then John approves** the exact change. No unapproved migration, version cut or grant change.
 3. **Draft and trial** in `supabase/drafts/` on a disposable local lab (`scripts/apply-disposable-migration.mjs`), run the affected suites, then **promote**: the migration in `supabase/migrations/` and regenerated `src/database.generated.ts` in one commit.
-4. **Cut one contract release** (`node scripts/check-contract-version.mjs --write`; it pins the component versions; rebuild the workspace, add the README row). Accepted = this local release.
-5. **Prove it:** `install-ai-engineer.mjs` on an empty `disposable-*` database, run twice (the repeat must report `changed: false`), every SQL suite, `./dev check`; CI repeats this on push to `main`.
+4. **Cut one contract release** after choosing a new package version. The [record writer](../features/version-and-release.md#record) can overwrite records, so preserve earlier versions. Rebuild the workspace and add the README row.
+5. **Prove it:** `install-ai-engineer.mjs` on an empty `disposable-*` database, run twice (the repeat must report `changed: false`), every SQL suite, `./dev check`; CI runs a narrower proof with `--skip-mission-control` and selected SQL suites.
 6. **Consumers re-pin** the release. Run `npm run pack:contract`, then verify the vendored archive and each resolved consumer against the selected pins.
-7. **Remote only on John's explicit go**, through `install-ai-engineer.mjs --remote-reinstall --target <MC target.toml> --confirm-target <ref>:<installation_id>` and the wipe gates (`wipe --dry-run`, then `wipe --from-dry-run`). Admin login, never the reader. Buckets and storage objects are never touched. Done when `./dev release status` shows `aieng-db` at `at-accepted` and one consumer write reads back; then update Mission Control's `deployments/ai-engineer/release.lock.json`.
+7. **Remote promotion is held.** See [the missing prerequisites](#release-hold-2026-12-12). The separate reinstall and wipe paths require target identity and explicit approval. A future release needs scoped readback, independent component checks, a verified consumer write and readback and an agreed deployment record.
 
 Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, not a fault.
 
@@ -88,7 +92,7 @@ Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the o
 
 ## Release hold (2026-12-12)
 
-The accepted record (0.15.0 since 2026-12-14) is local. A reader check found 0.12.0 on the remote with Mission Control 1.13.0. Knowledge Services and AI Engineer services re-vendor 0.15.0 locally; other direct consumers still bundle 0.12.0. 0.15.0 pins the KS component 2.7.0 that the KS source had already reached. Replay with pinned inputs. Qualify consumer packages against the chosen candidate before promotion.
+The accepted record (0.15.0 since 2026-12-14) is local. A reader check found 0.12.0 on the remote with Mission Control 1.13.0. Check both vendor archives and all four installed records independently using [the consumer comparison](../features/version-and-release.md#consumers). 0.15.0 pins the KS component 2.7.0 that the KS source had already reached. Replay with pinned inputs. Qualify consumer packages against the chosen candidate before promotion.
 
 Step 7 is blocked. The installer dispatches wipe and remote reinstall separately (scripts/install-ai-engineer.mjs, main entry). The list of gates above does not authorize either action or establish an executable sequence. The installer still uses mission-db inspect and the referenced deployment lock is absent in the current Mission Control checkout. Restore equivalent identity checks, prove wrong-target refusal, resolve lock ownership and verify the recovery path before any remote operation. Keep the existing gates in place.
 
@@ -98,4 +102,4 @@ Step 7 is blocked. The installer dispatches wipe and remote reinstall separately
 2. Release 0.15.0 pins Knowledge Services 2.7.0 and Mission Control 2.1.0.
 3. Keep Mission Control's separate database while its selected release differs from the aggregate. A shared runtime needs a future compatible release and explicit review.
 4. Generated types for both languages from that database: TypeScript (`src/database.generated.ts`, today) and Python (to add), consumed by pinned release.
-5. Promote to `aieng-db` when the owner says so; `./dev release status --yes-remote` must then say `at-accepted`. The remote identity gate still calls the removed `mission-db inspect` and must be reworked first.
+5. Promote to `aieng-db` when the owner says so; a scoped reader inspection must then say `at-accepted`. The remote identity gate still calls the removed `mission-db inspect` and must be reworked first.

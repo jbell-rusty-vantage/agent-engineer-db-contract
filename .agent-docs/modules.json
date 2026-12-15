@@ -132,7 +132,7 @@
       "path": "scripts",
       "kind": "module",
       "state": "implemented",
-      "summary": "Ordered, idempotent, interrupt-safe install of an AI Engineer database: pinned knowledge_verification component (KS CLI), domain migrations, custody/grant verification, KS executor seal-key registration (KS CLI `seal-key`), Mission Control common release (mission-db), JSON receipt; plus the confirm-target remote reinstall and the manifest-bounded wipe with dry-run.",
+      "summary": "Ordered, idempotent, interrupt-safe install of an AI Engineer database: pinned knowledge_verification component (KS CLI), domain migrations, custody/grant verification, KS executor seal-key registration (KS CLI `seal-key`), Mission Control schema (mc-db-contract), aggregate stamp and JSON receipt. Remote reinstall and wipe are held pending mission-db identity tooling and owner review.",
       "entrypoints": [
         "scripts/install-ai-engineer.mjs",
         "scripts/install-target.mjs",

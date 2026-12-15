@@ -2,7 +2,7 @@
   "version": 1,
   "generator": {
     "version": "1.2.0",
-    "sha256": "d4ed769c9445d70e08aae603fd8d22a37984efcbf43cca58bdadc2af483ae8c3",
+    "sha256": "e6ba0a99fa76205b994a5601360cfa456c8a4eab4981a2ab9fdbae469b75adfc",
     "semanticSha256": "f5a073b4b82968f65af11c2ad4c5332f971792185c033f28f412cbfd0ee55dd2",
     "supportSha256": {
       "knowledge.mjs": "ce5f4471ebf49af0d2b7d66d02dfcdf836f9a90514e60a75af7be19ac664f324",
@@ -25,12 +25,12 @@
   },
   "sourceState": "Filesystem snapshot; may include uncommitted changes. No deployment or commit claim.",
   "inputs": {
-    ".agent-docs/config.json": "67623b3824bb31ed046711aa05a5dde7aef717af912eef3d01027618d20237dd",
+    ".agent-docs/config.json": "3939cd670062797592032f244eb7a5094bfdf275ed22353c07ea9bd61373cfb5",
     ".agents/skills/ai-engineer-cloud-db/SKILL.md": "2fa8a6056b38cf28f9646eb3eb60841756d0593ae288fa5f675069c612abf1ac",
     ".claude/skills/ai-engineer-cloud-db/SKILL.md": "2fa8a6056b38cf28f9646eb3eb60841756d0593ae288fa5f675069c612abf1ac",
     "README.md": "d427a74c221b5051c5b31de519768aafd4872ee1b21b47b70c69a1c12d858124",
     "docs/CLOUD.md": "bb50a5ac2eccbde8783927f859dc858201261cee6fe468f659fc086595274354",
-    "docs/DATABASE.md": "53f03c4262d64b85a1d7cde258fb4a3eebe2274220715ce786e9151b91196448",
+    "docs/DATABASE.md": "8b57933f5893a12de1e5aa8c02d4d109ec14ff632560b8a885c030e716f35f94",
     "docs/SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md": "46c0ed1517139c8d7ce1abacea0efc2322f840428a528e95408832fc62aac0b8",
     "docs/knowledge-model/MIGRATION-RESULT.md": "b236fb2423c0faf887749b03835cde6ade5b152bf851eb8527a664d6246e12e6",
     "docs/knowledge-model/SCHEMA-SUMMARY.md": "e94b40020ff3d1d3acb50406b2b18df620cb5f564854aff35816433a0526a703",
@@ -38,10 +38,13 @@
     "docs/schema-workspace/INTENT_AND_EXECUTOR_CONTRACTS.md": "a30e2ef4b9550567d501df1216b603ae191563130f269db669f1991e7f65167d",
     "docs/schema-workspace/SKILLS.md": "c28c597d371f81b1c2743312d4d2cefb11a00c9b51525457e836e52a5a99f2d0",
     "docs/schema-workspace/WORKSPACE_LAYOUT_AND_SAMPLES.md": "b26b243a7925ff87a115190d2e7115199534b5bbc092136ec29d0dc8030c0359",
-    "features/README.md": "a45da57425cff117eb64e901ad6d45238404789114c387e9874c757258cc5d92",
+    "features/README.md": "0f33a1057691f8f4690716b62bb953307d98b4183a3d3ec7746edf685e0384cd",
     "features/schema-change.md": "fa9a46c1bd1843ca3c32551a105794b0c13d9e04f8fd654014215c6afc1b0ee5",
     "package.json": "18f49ef47efbcfb02263e3d943707bc3854427fbe81e8bbbfa98e9cc5e89e72f",
-    "scripts/dev/dev_cli.py": "a894f1fde35873ff0d6bd3051c0cf06a7d343b296eaf8c427ae63c6d7190f2d5",
+    "scripts/dev/consumers.py": "7c58124624f94b683366cc5098e7be1f41cfe70f7b2ed957cf8ba59edec8a2da",
+    "scripts/dev/dev_cli.py": "5597f1f81058a60dfe1dc7c90fc63dc4a0fe605bbb9898dd379048713e524680",
+    "scripts/dev/planes.py": "1ed7f1fab371f3af0b850e7dbd10a0693712f046cc047b7cf6138991ea83cac9",
+    "scripts/dev/test_dev.py": "e2ce79eb93c1fed14cf6835b07be148b1f60a3e08e70f8793434647232fa9d72",
     "scripts/generate-types.mjs": "f1200a37d859dfa07ce5e9962b6bc4022453a45bc783d7970ec3f83b8fe0f028",
     "scripts/reset-disposable-local.mjs": "0b6e40c2557a39eeddef6909001a53eab39ead8592bc912afd39bf597bbeaa42",
     "scripts/schema-workspace/cli.mjs": "6cc3c7193000d19f952578ce8912c34c114f360d9a32356ef7572649f82846c3",
@@ -50,7 +53,7 @@
   },
   "semantic": {
     "inputs": {
-      ".agent-docs/modules.json": "a418a4a9be8f5d5efccaa08a88356c2fc2a2b9d97c45e5e777b07aa96e7b7b34",
+      ".agent-docs/modules.json": "db18b9260b85890b96651681b799f0b0c029583465428433510a003caddbf37b",
       "package.json": "18f49ef47efbcfb02263e3d943707bc3854427fbe81e8bbbfa98e9cc5e89e72f",
       "scripts/cloud-proof.mjs": "bdce08ad04baf805e071a9d36ed9fa01b1e64560e7fbbe77d71dc03cc53b49b8",
       "scripts/cloud.mjs": "7b1cae8f60f5feb2206694ca9e8d7c6abe89249e5d4420598ecb73abca520a93",

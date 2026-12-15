@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Data-plane access, local by default: the registry view and read-only database sessions.
+"""Data-plane access: the registry view and read-only database sessions.
 
 The shared module of the repository kit's K3 part (SPEC-03). One registry of identities,
 ``config/planes.toml``, names every plane, its posture, its endpoints and the NAMES of the
@@ -17,7 +17,8 @@ variables that hold its credentials; this module never stores or prints a creden
 
 Rules, enforced before any connection is opened:
 
-- ``--plane`` is always required: there is no default plane and no inference from a variable.
+- The db group requires ``--plane``; release status defaults to all active Postgres planes, including remote.
+  For db there is no default plane and no inference from a variable.
 - Every session is read-only (``default_transaction_read_only`` on and ``BEGIN READ ONLY``)
   with the registry's statement timeout. Writes need ``--write --confirm <project_ref or
   container>``, are refused on ``protected`` and ``retired`` planes, and on a remote plane also
@@ -36,8 +37,8 @@ Rules, enforced before any connection is opened:
 The ``planes`` commands are standard library only. The ``db`` commands need ``psycopg``
 (``./dev db`` runs this file through ``uv run --with psycopg[binary]`` when needed).
 
-Copied unchanged from Mission Control (scripts/dev/planes.py at 31970844) except the driver hint;
-there is no upstream (AS-D65), so a fix here is made here.
+Adapted from Mission Control (scripts/dev/planes.py at 31970844).
+There is no upstream (AS-D65), so a fix here is made here.
 
 Exit codes: 0 ok, 1 a check or query failed, 2 usage error, 3 not ready (driver, credential
 or container missing), 4 refused by policy.
@@ -1120,6 +1121,9 @@ def compare_release(accepted: dict[str, Any], seen: dict[str, Any]) -> dict[str,
         "extra_migrations": extra[:50],
         "missing_migrations": missing[:50],
         "components": seen["components"],
+        "unobserved_components": [
+            name for name in accepted.get("components", {}) if seen["components"].get(name) is None
+        ],
     }
 
 
@@ -1133,16 +1137,22 @@ def _running_supabase_dbs() -> list[str]:
 
 
 def release_status(reg: Registry, args: argparse.Namespace) -> int:
+    # Check every explicit selection before opening even the first session.
+    for name in args.plane or []:
+        plane = reg.plane(name)
+        if plane.get("kind") != "postgres" or plane.get("posture") == "retired":
+            raise Usage("INVALID_RELEASE_PLANE", f"{name} is not an active Postgres plane",
+                        "choose an active Postgres plane from ./dev planes list")
     accepted = accepted_release(reg)
     planes_out: list[dict[str, Any]] = []
     registered: set[str] = set()
     for name, plane in sorted(reg.planes.items()):
         if plane.get("kind") != "postgres" or plane.get("posture") == "retired":
             continue
-        if args.plane and name not in args.plane:
-            continue
         if plane.get("container"):
             registered.add(plane["container"])
+        if args.plane and name not in args.plane:
+            continue
         entry: dict[str, Any] = {
             "plane": name,
             "location": plane.get("location"),
@@ -1279,7 +1289,8 @@ def build_parser() -> argparse.ArgumentParser:
     rstatus = rv.add_parser(
         "status",
         help="stamp, migrations and components of every plane vs contract.version.json",
-        description="Example: ./dev release status --yes-remote",
+        description="LIVE database sessions. Defaults to all active Postgres planes, including "
+                    "remote with configured reader. Use ./dev status for offline metadata.",
     )
     rstatus.add_argument("--plane", action="append", help="limit to these planes (repeatable)")
     rstatus.add_argument(

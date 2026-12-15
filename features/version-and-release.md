@@ -19,8 +19,9 @@ Mission Control component). KS checks the release at startup. The [cloud procedu
 
 [`contract.version.json`](../contract.version.json) is the record of the current release: `version`, `migration_head`,
 `migrations`, `migrations_sha256` and `components` (the pins the installer holds for `knowledge_verification` and
-`mission_control`). [`releases/<version>.json`](../releases) keeps a copy per release, so an earlier release can be
-named and reinstalled. The records for 0.7.0 to 0.11.0 were restored from this repository's history as they were.
+`mission_control`). [`releases/<version>.json`](../releases) keeps earlier records. Local named installs require a recorded MC schema digest and KS manifest digest, plus the corresponding bytes. Older records without those pins are historical evidence only (`RELEASE_COMPONENTS_UNSUPPORTED` in `pinsForRelease`). A named release on a remote target is refused.
+
+The following write steps require John’s approval of a new release. The writer can overwrite an existing record, so verify the version is new before writing. There is no `./dev release cut` verb. The check reads source only.
 
 ```sh
 npm run version:check     # fails when supabase/migrations is past the recorded head, a file below it changed, the
@@ -72,7 +73,7 @@ A component that is not installed in this database is reported as null and is no
 ```sh
 node scripts/database-release.mjs show --workdir <supabase workdir> [--range <range>]   # what the database says and the verdict; exit 1 when a service would refuse
 node scripts/database-release.mjs stamp --workdir <disposable supabase workdir>         # stamp a database the installer did not build (the lab)
-node scripts/install-ai-engineer.mjs --workdir <disposable workdir> --release 0.11.0 ...  # install a named earlier release, then rerun without --release to prove the upgrade
+# The installer accepts --release only for a supported record on a disposable local target.
 ```
 
 A stamp may not claim a head the database is not at. The lab is built from drafts, so its migration count differs from
@@ -85,10 +86,7 @@ empty. The two schemas (`pg_dump --schema-only`) are identical. CI does not run 
 <a id="check"></a>
 ## The startup check
 
-Every service applies the same rule to what `api.database_release()` returns. The rule's reference implementation is
-`inRange` and `releaseVerdict` in `scripts/database-release.mjs`; the shared cases are
-[`release-check.cases.json`](../release-check.cases.json), shipped in the package, and each consumer runs them in its
-own tests.
+The reference implementation is `inRange` and `releaseVerdict` in `scripts/database-release.mjs`. The package includes [shared cases](../release-check.cases.json). Check each service’s implementation and build separately.
 
 | Database answers | Verdict | In `enforce` mode |
 | --- | --- | --- |
@@ -101,27 +99,25 @@ own tests.
 
 `AIENG_DB_RELEASE_CHECK` sets the mode: `enforce` (default), `warn` (start and log the verdict), `off` (do not ask).
 
-One pre-check sits outside the rule. A consumer that can be bound to a database with no AI Engineer contract in it
-(no `api` schema: Mission Control's own local database, or a component-only database in a drill) reports
-`not_applicable` and starts. A database that has the `api` schema but no `api.database_release()` is `unknown`.
-Mission Control and Knowledge Services apply the pre-check; the AI Engineer service always needs the contract and
-does not.
+KS can report `not_applicable` when there is no `api` schema. An `api` schema without the function gives `unknown`. AI Engineer services require the contract. MC checks its own component independently.
 
 <a id="consumers"></a>
-## Consumers (as of 2026-11-20)
+## Consumers
 
-| Consumer | How it takes the contract | Startup check |
+Run `./dev consumers` here in the BellLabs layout. It reads the expected release from `contract.version.json`, hashes both expected vendor archives and reads their package and release metadata without unpacking to disk. It compares each dependency declaration and the installed `node_modules/@aiengineer/database-contract/{package.json,contract.version.json}` at these locations, following package links.
+
+| Owner from BellLabs | Direct imports | Source of the default range |
 | --- | --- | --- |
-| Knowledge Services | vendors the tarball: `vendor/aiengineer-database-contract-<v>.tgz`, referenced from [`packages/knowledge-db/package.json`](../../../platform/agent-knowledge-services/packages/knowledge-db/package.json) | its range is the vendored record's version; see its feature map |
-| AI Engineer service | pins the package; see its feature map | its range is the pinned record's version |
-| Mission Control | declares the release it works with in [`deployments/ai-engineer/application.toml`](../../../platform/agentic-mission-control/deployments/ai-engineer/application.toml); its own component is pinned by this repository's installer | checks the database it is bound to when that database holds the contract |
+| `platform/agent-knowledge-services` | `packages/knowledge-db`, `packages/persistence`, `apps/verification-executor` | `packages/persistence/src/database-release.ts` reads the installed record |
+| `aiengineer/ai-engineer-services` | `packages/application` | `packages/application/src/pinned-contract.ts` reads the installed record |
 
-Each consumer's own commit is the evidence for its row; this page does not prove them.
+Exit 1 lists missing or inconsistent inputs. Keep discrepancies visible until a separately authorized dependency refresh. Exit 0 covers metadata agreement and equal archive hashes only. Verify each lockfile’s importer, resolution and integrity, the resolved package bytes, the staged build and the actual database independently. Neither an archive nor a checkout establishes what a running process loaded.
+
+The [cloud checks](../docs/CLOUD.md#diagnose-a-pin) additionally validate KS vendor contents and specific MC and KS inputs. The MC schema pinned by the aggregate and the separately selected MC stack can differ. Compare `seeds/development/manifest.json` with the highest served version under MC’s `packages/mission-control-db-contract/versions` and its range in `src/mission_control/release.py`. A newer served version can cause `MC_RANGE_MISMATCH` even when the aggregate matches. Preserve the pins and use the reviewed source revision for qualification.
 
 ## Gotchas
 
-- Tarballs are never tracked (`*.tgz` is ignored); the four in the root are old local leftovers. The tracked evidence
-  of a release is `releases/<version>.json` and, after a push, its git tag.
+- This repository ignores tarballs. Track publication through the exact pushed commit and `releases/<version>.json`. Verify any tag separately.
 - The committed workspace records one head, and CI compares it with the fresh install: build it from a database at
   exactly the migration head (keep one lab draft per promotion, or give the promoted migration the last draft's version).
 - Mission Control's runtime roles are created by its component after this repository's migrations, so the migration
@@ -129,12 +125,7 @@ Each consumer's own commit is the evidence for its row; this page does not prove
   on `api.database_release()` to `mission_control_runtime` and `mission_control_readonly` when they exist. Mission
   Control's login role inherits from `mission_control_runtime`. USAGE opens nothing else: every `api` view and
   function is granted by name.
-- The installer pins Mission Control component 1.9.0. Mission Control's local stack uses 1.16.0 and `aieng-db` ran
-  1.13.0 when last read (2026-11-18). Today's Mission Control refuses a database whose component lacks its migrations
-  0070 to 0072, which 1.9.0 does, so it would not start on a database this installer builds; on a newer component
-  the database reports `component_drift`. The owner decided 1.16.0 at the next cut (D-119), and released 0.12.0 to
-  `aieng-db` on 2026-11-26 with its 1.13.0 component left in place, so that database reports `component_drift`
-  (D-123).
+- The [aggregate](../contract.version.json) records component pins. See [database history and the promotion hold](../docs/DATABASE.md#release-hold-2026-12-12) for dated observations.
 - The wipe manifest `scripts/install-manifest.json` was regenerated for the current chain on 2026-11-20 (D-120; it
   had been pinned at 191 migrations since 2026-11-05), and the wipe allow-list gained the schemas Build 08 made:
   `acquisition`, `verification`, and `catalog` and `guidance` (renamed from `corpus` and `knowledge`). See

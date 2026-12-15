@@ -4,20 +4,21 @@
 Modelled on Mission Control's ./dev (SPEC-03 K2). Not a release tool: the release and fresh-install
 path stays scripts/install-ai-engineer.mjs. Every input is a flag, JSON on stdout where a result is
 data, typed exit codes, and an error names the fix. Standard library only, so ``./dev status`` and
-``./dev doctor`` run before ``pnpm install``. Nothing here connects to a database; ``status`` reads
-``docker ps`` only.
+``./dev doctor`` run before ``pnpm install``. Status reads Docker metadata only. The db and release
+groups open live sessions and can reach remote databases.
 
   ./dev status                  orient in one call (JSON): branch, ahead/behind, dirty files,
                                 contract version, migration head and count, local Supabase stacks up
   ./dev doctor                  read-only readiness (JSON); each failure names its fix
-  ./dev check                   the fast gate: npm run typecheck, npm test, npm run version:check,
-                                node .agent-docs/cli.mjs check --repo ., then the provenance check
-                                (trace.py check --range <upstream>..HEAD, warn-only)
+  ./dev consumers               compare local declarations, archives and installed package metadata
+  ./dev check --source          bare clone checks without node_modules (Python 3.11+, Node and Git)
+  ./dev check                   the source checks plus npm run typecheck and npm test
   ./dev test unit|installer     npm test | npm run test:installer
   ./dev trace show|build|check|github pull   the provenance chain (docs/tools/trace.py)
   ./dev hooks install|status    the warn-only commit-msg hook (scripts/dev/hooks/commit-msg)
   ./dev slow                    the slow commands CI runs on a disposable stack: printed, never run
   ./dev planes list|show P|check            the data-plane registry config/planes.toml (no network)
+  ./dev release status [--plane P]          LIVE reads, all eligible planes by default including remote
   ./dev db status|schema|query --plane P    read-only database sessions (scripts/dev/planes.py,
                                             copied from Mission Control); --plane is always required
 
@@ -41,7 +42,7 @@ HOOK_SOURCE = ROOT / "scripts" / "dev" / "hooks" / "commit-msg"
 HOOK_MARKER = "# aidb-provenance-managed-v1"
 MIGRATION_FILE = re.compile(r"^(\d{14})_.*\.sql$")
 WORKSPACE_ROOT = ROOT.parents[1]
-REVIEW_WORKSPACE = WORKSPACE_ROOT / "platform" / "ai-engineer-research-2026-11-02" / "schema-units"
+REVIEW_WORKSPACE = WORKSPACE_ROOT / "belllabs-design"
 ENTRYPOINTS = [
     "AGENTS.md",
     "features/README.md",
@@ -63,12 +64,16 @@ SUPABASE_SERVICES = sorted(
     reverse=True,
 )  # fmt: skip
 SHARED_LOCAL_PROJECT = "aiengineer"  # supabase/config.toml project_id: the populated local stack
+SOURCE_STEPS = [
+    ("version", ["node", "scripts/check-contract-version.mjs"]),
+    ("agent-docs", ["node", ".agent-docs/cli.mjs", "check", "--repo", "."]),
+    ("planes", [sys.executable, "-X", "utf8", "scripts/dev/planes.py", "planes", "check"]),
+    ("dev", [sys.executable, "-B", "scripts/dev/test_dev.py"]),
+]
 CHECK_STEPS = [
     ("typecheck", ["npm", "run", "typecheck"]),
     ("test", ["npm", "test"]),
-    ("version", ["npm", "run", "version:check"]),
-    ("agent-docs", ["node", ".agent-docs/cli.mjs", "check", "--repo", "."]),
-    ("planes", [sys.executable, "-X", "utf8", "scripts/dev/planes.py", "planes", "check"]),
+    *SOURCE_STEPS,
 ]
 TEST_LAYERS = {
     "unit": ["npm", "test"],
@@ -150,7 +155,8 @@ def git(*args: str) -> str:
         errors="replace",
         check=False,
     )
-    return done.stdout.strip() if done.returncode == 0 else ""
+    # Porcelain status uses the first column for staged changes, including a literal space.
+    return done.stdout.rstrip() if done.returncode == 0 else ""
 
 
 def emit(data: object) -> None:
@@ -204,7 +210,7 @@ def contract_version() -> dict[str, object] | None:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
-    return {key: data.get(key) for key in ("version", "migration_head", "migrations")}
+    return {key: data.get(key) for key in ("version", "migration_head", "migrations", "components")}
 
 
 def migrations() -> dict[str, object]:
@@ -258,7 +264,7 @@ def supabase_stacks() -> dict[str, object]:
             {
                 "posture": "shared-local (populated; never reset)"
                 if project == SHARED_LOCAL_PROJECT
-                else ("disposable" if project.startswith("disposable") else "unknown"),
+                else "unknown",
                 "services": [],
             },
         )
@@ -298,6 +304,8 @@ def status() -> int:
     emit(
         {
             "repo": "ai-engineer-db-contract",
+            "scope": "Offline checkout and Docker metadata only. No database release observed. "
+                     "Preserve all stores, even those named disposable. Check the machine register.",
             "branch": git("branch", "--show-current"),
             "head": git("log", "-1", "--format=%h %s"),
             "upstream": up or None,
@@ -406,17 +414,18 @@ def doctor() -> int:
 # ---------------------------------------------------------------------------- check and test
 
 
-def check() -> int:
-    if not (ROOT / "node_modules").is_dir():
-        return fail("node_modules is absent", "pnpm install --frozen-lockfile", 3)
+def check(source_only: bool = False) -> int:
+    if not source_only and not (ROOT / "node_modules").is_dir():
+        return fail("node_modules is absent", "run ./dev check --source for the offline subset, "
+                    "or pnpm install --frozen-lockfile in a prepared development environment", 3)
     results: dict[str, str] = {}
-    for name, command in CHECK_STEPS:
+    for name, command in SOURCE_STEPS if source_only else CHECK_STEPS:
         results[name] = "passed" if run(command) == 0 else "failed"
     up = upstream()
     revision_range = f"{up}..HEAD" if up else "HEAD~1..HEAD"
     trace_code = run([sys.executable, "-X", "utf8", str(TRACE), "check", "--range", revision_range])
     results["provenance"] = "passed (warn-only)" if trace_code == 0 else "failed (block mode)"
-    emit({"check": results})
+    emit({"scope": "source" if source_only else "full", "check": results})
     return 1 if any(value.startswith("failed") for value in results.values()) else 0
 
 
@@ -507,14 +516,17 @@ def main() -> int:
         prog="./dev", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     sub = parser.add_subparsers(dest="command", metavar="COMMAND")
-    sub.add_parser("status", help="orient in one call (JSON)", description="Example: ./dev status")
+    sub.add_parser("status", help="offline checkout and Docker metadata (JSON)")
+    sub.add_parser("consumers", help="offline package metadata at the four BellLabs importers")
     sub.add_parser("doctor", help="read-only readiness (JSON)", description="Example: ./dev doctor")
-    sub.add_parser(
+    p_check = sub.add_parser(
         "check",
         help="the fast gate: typecheck, npm test, version:check, agent-docs check, provenance",
         description="Runs, in order: " + "; ".join(" ".join(c) for _, c in CHECK_STEPS)
         + "; python docs/tools/trace.py check --range <upstream>..HEAD (warn-only)",
     )
+    p_check.add_argument("--source", action="store_true",
+                         help="skip typecheck and npm test on a bare clone, keep all source checks")
     p_test = sub.add_parser(
         "test", help="one test layer: unit (npm test) or installer (npm run test:installer)"
     )
@@ -530,7 +542,7 @@ def main() -> int:
     sub.add_parser("slow", help="print (never run) the slow commands CI runs on a disposable stack")
     sub.add_parser("planes", help="the data-plane registry: list | show PLANE | check", add_help=False)
     sub.add_parser("db", help="read-only database sessions: status | schema | query --plane P", add_help=False)
-    sub.add_parser("release", help="every AI Engineer database vs the accepted release: status [--yes-remote]", add_help=False)
+    sub.add_parser("release", help="LIVE sessions including remote: status [--plane P]", add_help=False)
     argv = sys.argv[1:]
     if argv and argv[0] == "trace":
         return trace(argv[1:])
@@ -542,10 +554,12 @@ def main() -> int:
         return 2
     if args.command == "status":
         return status()
+    if args.command == "consumers":
+        return run([sys.executable, "-I", "-B", "scripts/dev/consumers.py"])
     if args.command == "doctor":
         return doctor()
     if args.command == "check":
-        return check()
+        return check(args.source)
     if args.command == "hooks":
         return hooks(args.action)
     if args.command == "slow":
