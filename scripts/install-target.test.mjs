@@ -33,7 +33,7 @@ import {
   normalizeFlags, pgConfig,
   redactor, resolveTargetDsn, routeProof, selectSchemas, summarize,
 } from "./install-target.mjs";
-import { KS_COMPONENT_PIN, PINS, componentCli, checkSealKeyInputs, main, scrubOutput, sealKey, sealKeyOptions } from "./install-ai-engineer.mjs";
+import { KS_COMPONENT_PIN, PINS, pinsForRelease, componentCli, checkSealKeyInputs, main, scrubOutput, sealKey, sealKeyOptions } from "./install-ai-engineer.mjs";
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mcRoot = resolve(process.env.AIDB_TEST_MC_ROOT ?? join(repository, "..", "..", "platform", "agentic-mission-control"));
@@ -310,11 +310,19 @@ describe("pins", () => {
     assert.equal(createHash("sha256").update(readFileSync(mcSchema)).digest("hex"), PINS.missionControl.schemaSha256);
     assert.match(PINS.missionControl.schemaPath, new RegExp(`/versions/${PINS.missionControl.version.replaceAll(".", "\\.")}/schema\\.sql$`));
   });
-  it("the KS pin is one line and matches the component at --ks-root (default: the KS main checkout)", { skip: !existsSync(ksCli) && "KS dist not built" }, () => {
+  it("selects historical component bytes and refuses legacy locks", () => {
+    const load = (v) => JSON.parse(readFileSync(join(repository, "releases", v + ".json"), "utf8"));
+    const pins = pinsForRelease(load("0.13.1"));
+    assert.equal(pins.missionControl.version, "2.0.1");
+    assert.match(pins.missionControl.schemaPath, /versions\/2\.0\.1\/schema.sql$/);
+    assert.throws(() => pinsForRelease(load("0.12.0")), /RELEASE_COMPONENTS_UNSUPPORTED/);
+  });
+  it("the KS pin matches the selected component", { skip: !existsSync(ksCli) && "KS dist not built" }, () => {
     assert.deepEqual(Object.keys(KS_COMPONENT_PIN), ["version", "digest"]);
     assert.equal(PINS.component.version, KS_COMPONENT_PIN.version);
     assert.equal(componentCli(resolve(repository, "..", "..", "platform", "agent-knowledge-services")), ksCli);
-    const manifest = JSON.parse(spawnSync(process.execPath, [ksCli, "manifest"], { encoding: "utf8" }).stdout.replace(/^[^{]*/, ""));
+    const root = process.env.AIDB_TEST_KS_COMPONENT_ROOT;
+    const manifest = JSON.parse(spawnSync(process.execPath, [ksCli, "manifest", ...(root ? ["--component-root", root] : [])], { encoding: "utf8" }).stdout.replace(/^[^{]*/, ""));
     assert.equal(manifest.component_version, KS_COMPONENT_PIN.version, "update KS_COMPONENT_PIN when --ks-root moves to a new release");
     assert.equal(manifest.component_digest, KS_COMPONENT_PIN.digest);
   });

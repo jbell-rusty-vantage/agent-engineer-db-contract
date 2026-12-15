@@ -64,6 +64,7 @@ import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { loadManifest, migrationsDigest } from "./install-manifest.mjs";
 import {
   Refused, assertIgnored, checkDryRunReceipt, defaultActor, identifyTarget, inventoryDigest, listSessions, loadIdentityEvidence, loadTarget, missionDbInspect,
@@ -259,33 +260,62 @@ export function componentCli(ksRoot) {
   return cli;
 }
 
+// Named installs must use the component bytes recorded for that release.
+export function pinsForRelease(record) {
+  const mc = record?.components?.mission_control;
+  const ks = record?.components?.knowledge_verification;
+  const digest = /^sha256:[0-9a-f]{64}$/;
+  const version = /^\d+\.\d+\.\d+$/;
+  if (!version.test(mc?.version) || !version.test(ks?.version)
+      || !digest.test(mc?.schema_sha256) || !digest.test(ks?.digest)) {
+    throw new Refused("RELEASE_COMPONENTS_UNSUPPORTED", "requires versioned MC schema and KS manifest digests");
+  }
+  return {
+    ...PINS,
+    component: { ...PINS.component, version: ks.version, digest: ks.digest },
+    missionControl: {
+      version: mc.version,
+      schemaPath: `packages/mission-control-db-contract/versions/${mc.version}/schema.sql`,
+      schemaSha256: mc.schema_sha256.slice(7),
+    },
+  };
+}
+
 function preflight(context) {
+  const pins = context.pins ?? PINS;
+  if (!context.release) {
+    const current = JSON.parse(readFileSync(join(repository, RELEASE_RECORD_FILE), "utf8"));
+    if (!isDeepStrictEqual(current.components, releaseComponents())) {
+      throw new Refused("RELEASE_COMPONENTS_DIFFER", "installer pins differ from contract.version.json");
+    }
+  }
   const manifest = lastJson(run(process.execPath, [componentCli(context.ksRoot), "manifest", ...context.ksComponentArgs]).stdout);
-  if (manifest.component !== PINS.component.name || manifest.component_version !== PINS.component.version
-    || manifest.component_digest !== PINS.component.digest) {
+  if (manifest.component !== pins.component.name || manifest.component_version !== pins.component.version
+    || manifest.component_digest !== pins.component.digest) {
     throw new Refused("COMPONENT_PIN_MISMATCH", `${manifest.component}@${manifest.component_version} ${manifest.component_digest}`);
   }
   const details = { component: { version: manifest.component_version, digest: manifest.component_digest, migrations: manifest.ordered_migrations.map((m) => m.key) } };
   if (!context.skipMissionControl) {
     const schemaSha = sha256(readFileSync(context.mcSchema));
-    if (schemaSha !== PINS.missionControl.schemaSha256) {
+    if (schemaSha !== pins.missionControl.schemaSha256) {
       throw new Refused("MISSION_CONTROL_SCHEMA_PIN_MISMATCH", `${context.mcSchema} is sha256:${schemaSha}`);
     }
     if (!existsSync(context.mcContractTool)) throw new Refused("TOOL_MISSING", "MC .venv mc-db-contract (run ./dev setup in Mission Control)");
-    details.missionControl = { version: PINS.missionControl.version, schemaSha256: `sha256:${schemaSha}` };
+    details.missionControl = { version: pins.missionControl.version, schemaSha256: `sha256:${schemaSha}` };
   }
   return { status: "checked", details };
 }
 
 function component(context) {
+  const pins = context.pins ?? PINS;
   const env = { KDB_INSTALL_ADMIN_DSN: context.target.dsn };
   const common = ["--admin-dsn-env", "KDB_INSTALL_ADMIN_DSN"];
   const install = run(process.execPath, [componentCli(context.ksRoot), "install", ...common, ...context.ksComponentArgs,
-    "--installation-id", context.componentInstallationId, "--application", PINS.component.application,
-    "--binding", PINS.component.binding, "--applied-by", "install-ai-engineer"], { env, allowFailure: true });
+    "--installation-id", context.componentInstallationId, "--application", pins.component.application,
+    "--binding", pins.component.binding, "--applied-by", "install-ai-engineer"], { env, allowFailure: true });
   const receipt = lastJson(install.stdout);
   if (install.status !== 0) throw new Refused(receipt.refused ?? "COMPONENT_INSTALL_FAILED", scrubOutput(receipt.detail ?? install.stderr.slice(-400), [context.target.dsn]));
-  if (receipt.componentVersion !== PINS.component.version || receipt.componentDigest !== PINS.component.digest) {
+  if (receipt.componentVersion !== pins.component.version || receipt.componentDigest !== pins.component.digest) {
     throw new Refused("COMPONENT_PIN_MISMATCH", `${receipt.componentVersion} ${receipt.componentDigest}`);
   }
   const inspection = lastJson(run(process.execPath, [componentCli(context.ksRoot), "inspect", ...common, ...context.ksComponentArgs], { env }).stdout);
@@ -482,14 +512,15 @@ export async function databaseRelease(context) {
 }
 
 export function missionControl(context) {
+  const pins = context.pins ?? PINS;
   // The admin URL goes to the child by an environment variable it names, never on its command line.
   const env = { MC_INSTALL_ADMIN_URL: context.target.dsn };
-  const result = run(context.mcContractTool, ["install", PINS.missionControl.version, "--url-env", "MC_INSTALL_ADMIN_URL"],
+  const result = run(context.mcContractTool, ["install", pins.missionControl.version, "--url-env", "MC_INSTALL_ADMIN_URL"],
     { env, cwd: context.mcRoot, allowFailure: true });
   let body;
   try { body = lastJson(result.stdout); } catch { body = { raw: scrubOutput((result.stdout + result.stderr).slice(-600), [context.target.dsn]) }; }
   if (result.status !== 0) throw new Refused("MISSION_CONTROL_INSTALL_BLOCKED", JSON.stringify(body).slice(0, 600));
-  if (body.version !== PINS.missionControl.version) throw new Refused("MISSION_CONTROL_VERSION_MISMATCH", JSON.stringify(body));
+  if (body.version !== pins.missionControl.version) throw new Refused("MISSION_CONTROL_VERSION_MISMATCH", JSON.stringify(body));
   return { status: body.outcome === "unchanged" ? "current" : "applied", details: { componentVersion: body.version, heldBefore: body.held_before, outcome: body.outcome } };
 }
 
@@ -618,6 +649,8 @@ export async function main(argv = process.argv.slice(2)) {
     if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(releaseName) || !existsSync(releasePath)) throw new Refused("RELEASE_UNKNOWN", `releases/${releaseName}.json`);
     release = JSON.parse(readFileSync(releasePath, "utf8"));
   }
+  if (releaseName && release?.version !== releaseName) throw new Refused("RELEASE_VERSION_MISMATCH", releaseName);
+  const pins = releaseName ? pinsForRelease(release) : PINS;
   if (interruptAfter && !STEPS.includes(interruptAfter)) throw new Refused("UNKNOWN_STEP", interruptAfter);
   const ksRoot = resolve(option(argv, "ks-root") ?? join(repository, "..", "..", "platform", "agent-knowledge-services"));
   const mcRoot = resolve(option(argv, "mc-root") ?? join(repository, "..", "..", "platform", "agentic-mission-control"));
@@ -655,7 +688,8 @@ export async function main(argv = process.argv.slice(2)) {
       workdir, ksRoot, mcRoot, stateDir, componentInstallationId, mcInstallationId, skipMissionControl, remote,
       // --ks-component-root: the KS CLI's --component-root (default: the component inside --ks-root); the pin still applies.
       ksComponentArgs: option(argv, "ks-component-root") ? ["--component-root", resolve(option(argv, "ks-component-root"))] : [],
-      mcSchema: join(mcRoot, PINS.missionControl.schemaPath),
+      pins,
+      mcSchema: join(mcRoot, pins.missionControl.schemaPath),
       mcContractTool: join(mcRoot, ".venv", process.platform === "win32" ? "Scripts/mc-db-contract.exe" : "bin/mc-db-contract"),
       target: { ...endpoint, project, containerName },
       sealKey: sealKeyInputs,
@@ -687,7 +721,7 @@ export async function main(argv = process.argv.slice(2)) {
       target: remote
         ? { mode: "remote-reinstall", ...publicTarget(remote.target), identity: remote.identity }
         : { project, container: containerName, host: endpoint.host, port: endpoint.port, database: endpoint.database, environment: "disposable" },
-      pins: PINS,
+      pins,
       steps,
       changed: steps.some((s) => s.status === "applied"),
       resumedAfterInterruption: lock.tookOver,
