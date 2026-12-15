@@ -2,7 +2,7 @@
   "version": 1,
   "generator": {
     "version": "1.2.0",
-    "sha256": "5c1f7a749fddb002ddb2289534d038a69d4011093a0256a1d58677949fec1909",
+    "sha256": "4c652ad231e1ecaf263a1c6dd9517c63136b4fdeaf9098899be906022ca2f963",
     "semanticSha256": "f5a073b4b82968f65af11c2ad4c5332f971792185c033f28f412cbfd0ee55dd2",
     "supportSha256": {
       "knowledge.mjs": "ce5f4471ebf49af0d2b7d66d02dfcdf836f9a90514e60a75af7be19ac664f324",
@@ -25,12 +25,12 @@
   },
   "sourceState": "Filesystem snapshot; may include uncommitted changes. No deployment or commit claim.",
   "inputs": {
-    ".agent-docs/config.json": "2a61b301581067888bda81f25757280ac8e7cfc6901ced8d258192b3bfcdb9c6",
+    ".agent-docs/config.json": "67623b3824bb31ed046711aa05a5dde7aef717af912eef3d01027618d20237dd",
     ".agents/skills/ai-engineer-cloud-db/SKILL.md": "2fa8a6056b38cf28f9646eb3eb60841756d0593ae288fa5f675069c612abf1ac",
     ".claude/skills/ai-engineer-cloud-db/SKILL.md": "2fa8a6056b38cf28f9646eb3eb60841756d0593ae288fa5f675069c612abf1ac",
     "README.md": "d427a74c221b5051c5b31de519768aafd4872ee1b21b47b70c69a1c12d858124",
     "docs/CLOUD.md": "bb50a5ac2eccbde8783927f859dc858201261cee6fe468f659fc086595274354",
-    "docs/DATABASE.md": "87937082024cce007451d7c916dbf11c374437da3bce07d8b32022cf89b8c38c",
+    "docs/DATABASE.md": "2678ce42f654d64a814705af2ebd341aaa8f0812a732fa734a58e2f75ad9ac6a",
     "docs/SCHEMA_WORKSPACE_MATERIALIZATION_SPEC.md": "46c0ed1517139c8d7ce1abacea0efc2322f840428a528e95408832fc62aac0b8",
     "docs/knowledge-model/MIGRATION-RESULT.md": "b236fb2423c0faf887749b03835cde6ade5b152bf851eb8527a664d6246e12e6",
     "docs/knowledge-model/SCHEMA-SUMMARY.md": "e94b40020ff3d1d3acb50406b2b18df620cb5f564854aff35816433a0526a703",

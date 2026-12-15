@@ -97,7 +97,7 @@ api_port = 55821
 database = "postgres"
 workdir = "aiengineer/aieng-local"
 up = "supabase start --workdir <workdir> -x studio,imgproxy,mailpit,inbucket,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta"
-installer = "scripts/install-ai-engineer.mjs --workdir <workdir> --component-installation-id cc74d3ee-9a16-4fed-8c56-145213f84c73 --no-seal-key --ks-component-root <workdir>/ks-component-2.5.0"
+installer = "scripts/install-ai-engineer.mjs --workdir <workdir> --component-installation-id cc74d3ee-9a16-4fed-8c56-145213f84c73 --no-seal-key --ks-component-root <workdir>/ks-component-2.7.0"
 sources = ["aiengineer/agent-engineer-db-contract/docs/DATABASE.md"]
 
 [plane.aieng-local.roles]
