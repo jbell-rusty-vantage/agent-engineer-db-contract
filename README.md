@@ -1,5 +1,9 @@
 # AI Engineer database contract
 
+**Claude Code and Codex** · [Shared cloud setup and proof](docs/CLOUD.md) · [Development seed manifest](seeds/development/manifest.json) · [Database skill](.agents/skills/ai-engineer-cloud-db/SKILL.md)
+
+Use four clean checkouts. The launcher starts an isolated Supabase project and a separate Mission Control stack. It needs no provider keys for synthetic verification. Leave the canonical local database and hosted deployment alone.
+
 This repository is the canonical contract for the shared AI Engineer Supabase database, which also holds Mission Control's and Knowledge Services' schemas. **Start at [docs/DATABASE.md](docs/DATABASE.md)**: every copy of the database, how to read it, and `./dev release status` (which schema each copy carries against the accepted release). It owns:
 
 - ordered Supabase migrations;
@@ -38,11 +42,10 @@ The remote project `wkythqbofmckbuoothhn` is a disposable target ([docs/DATABASE
 plane **aieng-db**); it is no longer the populated shared database the 0.3.0/0.4.0 notes below describe. Deployment
 claims still require current evidence: read the target's `supabase_migrations.schema_migrations` before asserting a head.
 
-Contract 0.12.0 is the database release record (VER-S1): one release number covers the whole database. The
-contract version names the migration chain and pins the two guest components; the installer stamps it into
-`util.database_release`, and every service reads `api.database_release()` before it starts and refuses a release
-outside its range ([version and release](features/version-and-release.md#database)). The records of 0.7.0 to
-0.12.0 are tracked in [`releases/`](releases).
+Contract 0.12.0 introduced the database release record (VER-S1). Each version names a migration chain and
+pins both guest components. The installer stamps it into `util.database_release`. KS checks
+`api.database_release()`. MC's own stack checks its selected component separately. See the
+[release records](releases) and [verification procedure](docs/CLOUD.md).
 
 Contract 0.6.0 is the provenance slice 3 schema (OVE-204): `origin_digest`/`origin_kind` and the Mission Control
 `mc_*` coordinates on `orchestration.operation_intent`, `origin_digest` on `orchestration.operation_receipt`, the
@@ -110,7 +113,7 @@ Contract **0.4.0** added [research report packages v1](docs/knowledge-model/REPO
 
 Migration `20261025010000_withdraw_legacy_verification_truth` withdraws the AIDB-owned verification,
 report-seal and recovery truth now owned by the common `knowledge_verification` component (KS
-`packages/knowledge-db-contract`; the cutover pinned 2.4.0, the installer now pins **2.5.0**, component digest `sha256:00550d59…8b88`, see `KS_COMPONENT_PIN` below):
+`packages/knowledge-db-contract`, originally pinned at 2.4.0, now **2.7.0** in the [current record](contract.version.json)):
 `evidence.verification_run/finding`, `executable_verification`, `claim_evidence_assessment`, the
 verification case and adjudication ledgers, the drift revalidation outbox, `research.report_package_seal`,
 `report_assessment`, `report_ingestion_link` and the `knowledge_service.recovery_*` ledger. A claim reaches
@@ -130,11 +133,10 @@ node scripts/install-ai-engineer.mjs --workdir <disposable-workdir>   --componen
 
 It installs the pinned component (version + digest checked) with the KS CLI, applies this repository's
 migrations, verifies the binding pin, capability grants, custody RLS and that the `api` surface is closed (no `api` routine
-executable and no `api` relation readable by PUBLIC or `anon`; `API_SURFACE_OPEN` otherwise), installs the Mission Control common
-release 1.9.0 with `mission-db`, the Sprint OC target lock (`sprint-oc/release/locks-190`; an installed 1.8.0 upgrades in place by applying 0066 and 0067 only) and an explicit release root (`--mc-release-root`, the same
-directory as the lock's `release_root`), and writes a JSON receipt. The KS component pin
-is the single `KS_COMPONENT_PIN` line (2.5.0: `0008_effect_dispatch_journal`; an installed 2.4.0 upgrades in place by
-applying 0008 only, with the same `--component-installation-id`); `--ks-root` selects the KS checkout (default
+executable and no `api` relation readable by PUBLIC or `anon`; `API_SURFACE_OPEN` otherwise), installs Mission Control
+2.1.0 through `mc-db-contract` from the checkout selected by `--mc-root`, stamps the release and writes a JSON receipt.
+The KS component pin is the single `KS_COMPONENT_PIN` line. Keep the same `--component-installation-id` on retry.
+`--ks-root` selects the KS checkout (default
 `../../platform/agent-knowledge-services`) and `--ks-component-root` an explicit component tree (the pin still applies). Every step is
 idempotent; rerun after an interruption; a repeat run reports `changed: false`. The `seal-key` step (OVE-169 W1 D25)
 pins the PUBLIC half of the KS executor's run-seal key in `knowledge_verification.seal_signing_key` through the KS CLI
@@ -147,6 +149,8 @@ is registered `report.seal` refuses `CAPABILITY_UNAVAILABLE` / `seal_key_unregis
 `aiengineer` project (`DISPOSABLE_PROJECT_REQUIRED`) unless the remote-reinstall flag below is used.
 
 ### Remote reinstall and wipe (Sprint OC WI-24)
+
+**Held.** Read the [release hold](docs/DATABASE.md#release-hold-2026-12-12) and [recovery prerequisites](docs/CLOUD.md#hosted-transition) first. The historical interface below is outside cloud development.
 
 The owner-declared disposable remote (Mission Control `deployments/ai-engineer/target.toml`, OC-D184) is reinstalled
 by wiping what this repository and its components own and running the same installer against that target file. Both

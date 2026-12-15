@@ -1,0 +1,9 @@
+[
+  {
+    "id": "019ca610-01d0-7000-8000-000000000001",
+    "slug": "belllabs_quota_scope",
+    "label": "Fictional quota scope",
+    "description": "Which account shares the request pool?",
+    "cardinality": "single"
+  }
+]

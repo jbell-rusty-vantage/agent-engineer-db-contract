@@ -2,8 +2,7 @@
 
 One release number covers the whole AI Engineer database: the contract version. A release names exactly one migration
 chain and pins the two guest components installed beside it (the Knowledge Services verification component and the
-Mission Control component). The database states its release, and every service checks it before it starts (VER-S1,
-2026-11-20).
+Mission Control component). KS checks the release at startup. The [cloud procedure](../docs/CLOUD.md) separately checks the MC component held by each database.
 
 - Code: [`scripts/check-contract-version.mjs`](../scripts/check-contract-version.mjs) (the record, `--write` to cut),
   [`scripts/database-release.mjs`](../scripts/database-release.mjs) (the startup rule, `show`, `stamp`),

@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { partitionDrift } from "./partition-window.mjs";
 
 const schemas = [
   "public",
@@ -43,6 +44,7 @@ const projectIdArgument = process.argv.find((value) => value.startsWith("--proje
 const projectId = projectIdArgument?.slice("--project-id=".length);
 const workdirArgument = process.argv.find((value) => value.startsWith("--workdir="));
 const workdir = workdirArgument ? realpathSync(workdirArgument.slice("--workdir=".length)) : undefined;
+let taskNetwork;
 if (workdir) {
   if (nativeLocal || projectId || process.argv.includes("--linked")) throw new Error("DISPOSABLE_LOCAL_GENERATION_ONLY");
   const config = readFileSync(path.join(workdir, "supabase/config.toml"), "utf8");
@@ -52,6 +54,10 @@ if (workdir) {
   const [container] = JSON.parse(execFileSync("docker", ["inspect", `supabase_db_${project}`], { encoding: "utf8", windowsHide: true }));
   if (!container.State.Running || container.Config.Labels["com.supabase.cli.project"] !== project
     || realpathSync(container.Config.Labels["com.supabase.cli.workdir"]) !== workdir) throw new Error("DISPOSABLE_CONTAINER_IDENTITY_MISMATCH");
+  // The cloud launcher uses its own loopback network instead of the CLI default.
+  if (/^disposable-belllabs-[0-9a-f]{16}$/.test(project) && container.HostConfig.NetworkMode === project) {
+    taskNetwork = project;
+  }
 }
 if (nativeLocal && (projectId || process.argv.includes("--linked"))) {
   throw new Error("Native type generation supports local PostgreSQL only.");
@@ -76,6 +82,7 @@ const args = nativeLocal
   : [cliEntryPoint, "gen", "types", "typescript", ...connectionArgs];
 if (!nativeLocal) for (const schema of schemas) args.push("--schema", schema);
 if (workdir) args.push("--workdir", workdir);
+if (taskNetwork) args.push("--network-id", taskNetwork);
 const nativeEnvironmentNames = new Set(["PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "AIENG_DB_LOCAL_DSN"]);
 
 const result = spawnSync(command, args, {
@@ -95,9 +102,14 @@ const generated = `${result.stdout.replaceAll("\r\n", "\n").trimEnd()}\n`;
 if (checkOnly) {
   const existing = readFileSync(outputPath, "utf8").replaceAll("\r\n", "\n");
   if (existing !== generated) {
-    process.stderr.write(
-      "Generated database types are stale. Run npm run types:generate and commit the result.\n",
-    );
+    const window = partitionDrift(existing, generated);
+    if (window) {
+      process.stderr.write(`Only observability monthly child keys moved (${window.committed} to ${window.generated}). Review the generation clock with the schema owner.\n`);
+    } else {
+      process.stderr.write(
+        "Generated database types are stale. Run npm run types:generate and commit the result.\n",
+      );
+    }
     process.exit(1);
   }
   process.stdout.write("Generated database types are current.\n");

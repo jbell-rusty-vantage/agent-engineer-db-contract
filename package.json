@@ -43,7 +43,7 @@
     "release:show": "node scripts/database-release.mjs show",
     "release:stamp": "node scripts/database-release.mjs stamp",
     "pack:contract": "node scripts/pack-contract.mjs",
-    "test": "node --test \"scripts/schema-workspace/test/**/*.test.mjs\" scripts/check-contract-version.test.mjs scripts/database-release.test.mjs scripts/lab-schema.test.mjs",
+    "test": "node --test \"scripts/schema-workspace/test/**/*.test.mjs\" scripts/check-contract-version.test.mjs scripts/database-release.test.mjs scripts/lab-schema.test.mjs scripts/cloud.test.mjs",
     "lab:schema": "node scripts/lab-schema.mjs",
     "test:installer": "node --test scripts/install-target.test.mjs",
     "workspace:build": "node --env-file-if-exists=.env scripts/schema-workspace/cli.mjs build",

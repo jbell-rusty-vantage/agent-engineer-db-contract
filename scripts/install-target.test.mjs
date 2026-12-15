@@ -306,6 +306,8 @@ describe("target gates", () => {
 
 describe("pins", () => {
   const mcSchema = join(mcRoot, PINS.missionControl.schemaPath);
+  const pinRoot = resolve(process.env.AIDB_TEST_KS_ROOT ?? join(repository, "..", "..", "platform", "agent-knowledge-services"));
+  const pinCli = join(pinRoot, "packages", "knowledge-db-contract", "dist", "cli.js");
   it("Mission Control: the pinned schema version's bytes match the pinned digest", { skip: !existsSync(mcSchema) && "MC checkout not present" }, () => {
     assert.equal(createHash("sha256").update(readFileSync(mcSchema)).digest("hex"), PINS.missionControl.schemaSha256);
     assert.match(PINS.missionControl.schemaPath, new RegExp(`/versions/${PINS.missionControl.version.replaceAll(".", "\\.")}/schema\\.sql$`));
@@ -317,12 +319,12 @@ describe("pins", () => {
     assert.match(pins.missionControl.schemaPath, /versions\/2\.0\.1\/schema.sql$/);
     assert.throws(() => pinsForRelease(load("0.12.0")), /RELEASE_COMPONENTS_UNSUPPORTED/);
   });
-  it("the KS pin matches the selected component", { skip: !existsSync(ksCli) && "KS dist not built" }, () => {
+  it("the KS pin is one line and matches the component at --ks-root (default: the KS main checkout)", { skip: !process.env.AIDB_TEST_KS_ROOT && !existsSync(pinCli) && "KS dist not built" }, () => {
     assert.deepEqual(Object.keys(KS_COMPONENT_PIN), ["version", "digest"]);
     assert.equal(PINS.component.version, KS_COMPONENT_PIN.version);
-    assert.equal(componentCli(resolve(repository, "..", "..", "platform", "agent-knowledge-services")), ksCli);
+    assert.equal(componentCli(pinRoot), pinCli);
     const root = process.env.AIDB_TEST_KS_COMPONENT_ROOT;
-    const manifest = JSON.parse(spawnSync(process.execPath, [ksCli, "manifest", ...(root ? ["--component-root", root] : [])], { encoding: "utf8" }).stdout.replace(/^[^{]*/, ""));
+    const manifest = JSON.parse(spawnSync(process.execPath, [pinCli, "manifest", ...(root ? ["--component-root", root] : [])], { encoding: "utf8" }).stdout.replace(/^[^{]*/, ""));
     assert.equal(manifest.component_version, KS_COMPONENT_PIN.version, "update KS_COMPONENT_PIN when --ks-root moves to a new release");
     assert.equal(manifest.component_digest, KS_COMPONENT_PIN.digest);
   });

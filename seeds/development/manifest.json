@@ -1,0 +1,43 @@
+{
+  "format": "belllabs-development-seeds/1",
+  "release": "0.15.0",
+  "releaseDigest": "sha256:ade977578c8254107deff673b556cee7de26c4de40125f156aea198fe78957ae",
+  "tenant": "00000000-0000-7000-8000-000000000001",
+  "table": "taxonomy.facet",
+  "defaultEdition": "quota-v2",
+  "editions": {
+    "quota-v1": {
+      "rows": 1,
+      "sha256": "900df90e2e1fa90667a7bdb8df802bd161605518d3bd223ac2a7d9c003b684dc"
+    },
+    "quota-v2": {
+      "upgradeFrom": "quota-v1",
+      "rows": 2,
+      "sha256": "e45c27d8e2e87957ab48833d48cc27def31e523dc404fd737d2e4ffe663d7ae4"
+    }
+  },
+  "ks": {
+    "archiveDigest": "sha256:9901bc196db2c5375b9d2f06b7dda6d3e1fc15cdbc6bf05e3bc56c6d4fe14778",
+    "workerDigest": "sha256:89d41a14a0a5a544039c5b566a406de506a5e8008f7c283cdf2272dc3f44c340",
+    "lab": {
+      "path": "fixtures/knowledge-path/install.sql",
+      "revision": "d95b1b13f786e77bb2d4e7898303d32b59828381",
+      "digest": "sha256:80ac32d50e6d3620087f41fcd92c81d4ff667a6466a9ca1c591cd02ea1801b75",
+      "version": "1.2.0"
+    },
+    "sources": {
+      "path": "fixtures/domain-retrieval/sources.json",
+      "revision": "7125d70bc2efb5d165fcc117ef81e94b6633dae0",
+      "digest": "sha256:b9367ea18dcc1651e4eb0a9427924363ee735aaa8b80712e54eecc21a00900a1",
+      "captures": {
+        "quota-apr": "sha256:1de3790e86036469365c19a7faea3f2f42484c9e82bf3c116277829a96de987f",
+        "quota-may": "sha256:35c562542f1ec787f32f6bdeaf387cc388f098055c3b1149ecba1145bb99b7d6"
+      }
+    }
+  },
+  "mc": {
+    "stack": "2.1.8",
+    "stackDigest": "sha256:f200297bf97a203ded248af06d822cec5b692569c1b753a4492ab6e85d8222e3",
+    "rolesDigest": "sha256:4cd8b397316e3f62b8222f868f0c4721fae909b2df66d1c6577e87c19eb2f031"
+  }
+}

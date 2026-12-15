@@ -1,5 +1,7 @@
 # The AI Engineer database
 
+For Claude Code or Codex use the [isolated task procedure](CLOUD.md) and the [versioned development seeds](../seeds/development/manifest.json). Do not point a task at any named plane on this page.
+
 One Postgres database (Supabase) holds AI Engineer, Mission Control's AI Engineer installation and Knowledge Services. This page says where every copy of it lives, how to read each one, and how to tell which schema it carries. It replaces the missing `docs/navigation/DATA-PLANES-AND-CREDENTIALS.md` that older pages cite. Owner rules from 2026-12-09.
 
 ## One database, one version
@@ -10,10 +12,10 @@ One Postgres database (Supabase) holds AI Engineer, Mission Control's AI Enginee
 | `mission_control`, `mission_control_runtime`, `mission_control_search` | the Mission Control component | `platform/agentic-mission-control/packages/mission-control-db-contract` |
 | `knowledge_verification`, `knowledge_service` | the Knowledge Services component, plus this repository's binding migrations | `platform/agent-knowledge-services/packages/knowledge-db-contract` |
 
-**There is one version number for the whole database: the contract release** (`contract.version.json`, now 0.12.0). Any accepted change, in any of the three parts, is a new release. The parts' own version numbers (Mission Control 1.9.0, Knowledge Services 2.5.0) are only recorded inside the release so the installer knows what to apply; nobody has to track them separately.
+The [contract release](../contract.version.json) names one aggregate and pins both components. For 0.15.0 the pins are Mission Control 2.1.0 and Knowledge Services 2.7.0. A new component requires its own source approval and a new aggregate release before adoption.
 
 - **Accepted means local.** The owner accepts one schema locally; that schema is the release. The remote follows only when the owner says so.
-- `scripts/install-ai-engineer.mjs` is the only way a release reaches a database, local or remote. It stamps `util.database_release`, and every service reads `api.database_release()` at startup and refuses a release it was not built for.
+- `scripts/install-ai-engineer.mjs` is the only release installer. It stamps `util.database_release`. KS checks `api.database_release()` at startup. MC's own stack checks its separate component version.
 - A migration that does not touch a table leaves it and its data alone. Only a table whose shape changes in a way its rows cannot be converted loses data.
 
 Biotech is a separate database (`bxnetwiimwhtlrjlbtab`) with its own contract. Mission Control installs its component there too; nothing on this page applies to it.
@@ -61,7 +63,7 @@ Owner rules of 2026-12-09, with the steps as practised in [schema-change.md](../
 3. **Draft and trial** in `supabase/drafts/` on a disposable local lab (`scripts/apply-disposable-migration.mjs`), run the affected suites, then **promote**: the migration in `supabase/migrations/` and regenerated `src/database.generated.ts` in one commit.
 4. **Cut one contract release** (`node scripts/check-contract-version.mjs --write`; it pins the component versions; rebuild the workspace, add the README row). Accepted = this local release.
 5. **Prove it:** `install-ai-engineer.mjs` on an empty `disposable-*` database, run twice (the repeat must report `changed: false`), every SQL suite, `./dev check`; CI repeats this on push to `main`.
-6. **Consumers re-pin** the release (`npm run pack:contract`; Knowledge Services vendors the tarball). Services check `api.database_release()` at startup and refuse a release they were not built for.
+6. **Consumers re-pin** the release. Run `npm run pack:contract`, then verify the vendored archive and each resolved consumer against the selected pins.
 7. **Remote only on John's explicit go**, through `install-ai-engineer.mjs --remote-reinstall --target <MC target.toml> --confirm-target <ref>:<installation_id>` and the wipe gates (`wipe --dry-run`, then `wipe --from-dry-run`). Admin login, never the reader. Buckets and storage objects are never touched. Done when `./dev release status` shows `aieng-db` at `at-accepted` and one consumer write reads back; then update Mission Control's `deployments/ai-engineer/release.lock.json`.
 
 Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, not a fault.
@@ -82,7 +84,7 @@ Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, no
 | `lab-aieng-research` | drift | stamped 0.12.0; 23 folded Build 08 drafts (read 2026-12-09; container not running on 2026-12-12) |
 | `lab-aieng-build04` | behind | unstamped; 16 accepted migrations missing (read 2026-12-09; container not running on 2026-12-12) |
 
-Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the old projection; 2.0.1 (approved 2026-12-09) lets a query word match inside a word ("site" in "website"). 2.1.0 (approved 2026-12-12, release 0.14.0) renames every operation `<domain>_<verb>` and passes operation names into the contract functions; the upgrade carries grants, pending staged acts and commands to the new names. All three install from empty and upgrade in place from every earlier version (`mc-db-contract prove-upgrade`). Knowledge Services' package is at 2.7.0 and not yet in a release (0.13.0 installs its 2.5.0 component from git history with `--ks-component-root`).
+Mission Control 2.0.0 (FV-D265) adds the catalog search index and replaces the old projection; 2.0.1 (approved 2026-12-09) lets a query word match inside a word ("site" in "website"). 2.1.0 (approved 2026-12-12, release 0.14.0) renames every operation `<domain>_<verb>` and passes operation names into the contract functions; the upgrade carries grants, pending staged acts and commands to the new names. All three install from empty and upgrade in place from every earlier version (`mc-db-contract prove-upgrade`). Knowledge Services package 2.6.0 supplies the 2.7.0 SQL component installed by 0.15.0.
 
 ## Release hold (2026-12-12)
 
@@ -93,7 +95,7 @@ Step 7 is blocked. The installer still uses mission-db inspect and the reference
 ## Next steps (owner decisions of 2026-12-09)
 
 1. Done: Mission Control's post-refactor lineage is 2.0.0.
-2. Done: 0.13.0 pins Mission Control 2.0.0. Still to do: pin Knowledge Services 2.7.0 (a binding migration here).
-3. Done: the canonical local database `aieng-local` exists at the accepted release. Still to do: Mission Control's `./dev up` points at it and keeps only Temporal and object storage in its own compose.
+2. Release 0.15.0 pins Knowledge Services 2.7.0 and Mission Control 2.1.0.
+3. Keep Mission Control's separate database while its selected release differs from the aggregate. A shared runtime needs a future compatible release and explicit review.
 4. Generated types for both languages from that database: TypeScript (`src/database.generated.ts`, today) and Python (to add), consumed by pinned release.
 5. Promote to `aieng-db` when the owner says so; `./dev release status --yes-remote` must then say `at-accepted`. The remote identity gate still calls the removed `mission-db inspect` and must be reworked first.
