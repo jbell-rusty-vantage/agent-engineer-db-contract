@@ -62,15 +62,21 @@ Remote reads use the read-only login `aieng_reader` (`AIENG_DB_READER_DSN` in `.
 
 Owner rules of 2026-12-09. [Schema-change notes](../features/schema-change.md) are historical. A change is "accepted" when it is a release **locally**; the remote is a separate, later decision.
 
+**Promotion is held.** Treat each gate below as a requirement. A release record alone proves none complete. Seek separate evidence for approval, trial, migration, installation, consumer re-pinning, qualification and deployment. Even a matching migration head leaves component versions unresolved.
+
+**Remote state today is unknown without a fresh authorized read.** On 2026-12-14 the reader reported a 0.12.0 stamp and MC 1.13.0. [Release 0.12.0](../releases/0.12.0.json) pins MC 1.9.0 and KS 2.5.0. The MC observation disagrees with its pin. Remote KS was **unobserved** in that report. Neither its installed version nor a difference from the current KS pin can be inferred.
+
 1. **Edit only the owning source:** AI Engineer schemas in `supabase/migrations/` here; Mission Control in `mission-control-db-contract` (`mc-db-contract` cuts its component); Knowledge Services in `knowledge-db-contract` plus binding migrations here. Never change a lab or the remote by hand.
 2. **Recommend, then John approves** the exact change. No unapproved migration, version cut or grant change.
 3. **Draft and trial** in `supabase/drafts/` on a disposable local lab (`scripts/apply-disposable-migration.mjs`), run the affected suites, then **promote**: the migration in `supabase/migrations/` and regenerated `src/database.generated.ts` in one commit.
 4. **Cut one contract release** after choosing a new package version. The [record writer](../features/version-and-release.md#record) can overwrite records, so preserve earlier versions. Rebuild the workspace and add the README row.
 5. **Prove it:** `install-ai-engineer.mjs` on an empty `disposable-*` database, run twice (the repeat must report `changed: false`), every SQL suite, `./dev check`; CI runs a narrower proof with `--skip-mission-control` and selected SQL suites.
-6. **Consumers re-pin** the release. Run `npm run pack:contract`, then verify the vendored archive and each resolved consumer against the selected pins.
-7. **Remote promotion is held.** See [the missing prerequisites](#release-hold-2026-12-12). The separate reinstall and wipe paths require target identity and explicit approval. A future release needs scoped readback, independent component checks, a verified consumer write and readback and an agreed deployment record.
+6. **Consumers re-pin and qualify** the release. Run `npm run pack:contract`, then verify each vendored archive, lockfile and installed package against the selected pins. Test the actual consumer builds against the candidate.
+7. **Remote promotion remains blocked.** Resolve [the missing identity tooling and deployment lock](#release-hold-2026-12-12), prove wrong-target refusal and rehearse verified backup, restore and rollback including objects. Obtain John's separate, explicit go for the exact release, target and recovery plan. Drain writers and recheck identity and backups before any authorized change.
+8. **Keep roles and gates separate.** Inspect with read-only `aieng_reader` only. The gated installer requires admin credentials for writes. Its remote install path requires `--remote-reinstall`, `--target <target.toml>` and `--confirm-target <project_ref>:<installation_id>`, plus verified live identity. A wipe requires separate authorization, a clean reviewed `wipe --dry-run` receipt and `--from-dry-run` with identical target and flags within two hours. Neither action authorizes the other.
+9. **Verify before switching traffic.** Require `./dev release status --plane aieng-db` as reader to report `at-accepted`. Independently check migrations, both component versions, grants and buckets. Perform an approved consumer smoke write and read it back independently. Record the deployment lock and recovery point. Follow [the hosted transition and rollback checks](CLOUD.md#hosted-transition).
 
-Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, not a fault.
+A `behind`, `drift` or `diverged` result calls for investigation. It gives no authority to apply changes.
 
 ### Reading, in short
 
@@ -84,7 +90,7 @@ Until step 7, `aieng-db` showing `behind`, `drift` or `diverged` is expected, no
 | --- | --- | --- |
 | accepted | 0.15.0 | 207 migrations (the 0.12.0 chain), head `20261120120000`; pins Mission Control 2.1.0 (schema digest), Knowledge Services 2.7.0 |
 | `aieng-local` | at-accepted | stamped 0.15.0; Mission Control 2.1.0, Knowledge Services 2.7.0 |
-| `aieng-db` | drift | stamped 0.12.0; Mission Control 1.13.0 (the pre-refactor lineage, 182 tables) |
+| `aieng-db` | drift | stamped 0.12.0. Mission Control 1.13.0 differed from the 1.9.0 pin. Knowledge Services unobserved. |
 | `lab-aieng-research` | drift | stamped 0.12.0; 23 folded Build 08 drafts (read 2026-12-09; container not running on 2026-12-12) |
 | `lab-aieng-build04` | behind | unstamped; 16 accepted migrations missing (read 2026-12-09; container not running on 2026-12-12) |
 
